@@ -1,4 +1,4 @@
-import { BookOpen, Loader2, Package, Smartphone, Trash2, X } from 'lucide-react';
+import { BookOpen, Loader2, Package, RefreshCw, Smartphone, Trash2, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { extractApiError } from '../services/authService';
 import Pagination from '../components/common/Pagination';
@@ -87,6 +87,7 @@ export default function MarketplaceListingsPage() {
   const [providerLoading, setProviderLoading] = useState(false);
   const [providerError, setProviderError] = useState('');
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [page, setPage] = useState(1);
 
   useEffect(() => {
@@ -115,12 +116,12 @@ export default function MarketplaceListingsPage() {
           setTotalPages(response.totalPages || 1);
           setCategories(response.data?.categories || []);
           if (response.counts) setCounts(response.counts);
-          setErrorMessage('');
+        setLoadError('');
         }
       })
       .catch((error) => {
         if (active) {
-          setErrorMessage(
+        setLoadError(
             extractApiError(error, 'Failed to load marketplace listings.')
           );
         }
@@ -248,11 +249,22 @@ export default function MarketplaceListingsPage() {
 
   return (
     <section className="space-y-4">
-      <header>
-        <h1 className="text-xl font-bold text-slate-900">Marketplace Listings</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Review and manage products listed on UniMart.
-        </p>
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-bold text-slate-900">Marketplace Listings</h1>
+          <p className="mt-1 text-sm text-slate-500">
+            Review and manage products listed on UniMart.
+          </p>
+        </div>
+        <button
+          type="button"
+          disabled={loading}
+          onClick={() => setRefreshAttempt((current) => current + 1)}
+          className="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 disabled:opacity-60"
+        >
+          <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+          Refresh
+        </button>
       </header>
       <div className="flex flex-wrap gap-2">
         {LISTING_STATUSES.map((status) => (
@@ -348,9 +360,9 @@ export default function MarketplaceListingsPage() {
         <p className="py-12 text-center text-sm text-slate-500">
           Loading marketplace listings...
         </p>
-      ) : errorMessage ? (
+      ) : loadError ? (
         <p role="alert" className="rounded-lg bg-red-50 p-4 text-sm text-red-700">
-          {errorMessage}
+          {loadError}
         </p>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
@@ -466,7 +478,7 @@ export default function MarketplaceListingsPage() {
           </table>
         </div>
       )}
-      {!loading && !errorMessage && (
+      {!loading && !loadError && (
         <Pagination
           page={page}
           limit={PAGE_LIMIT}
