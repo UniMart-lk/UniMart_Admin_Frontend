@@ -12,15 +12,30 @@ const LISTING_STATUSES = [
 
 export default function MarketplaceListingsPage() {
   const [activeStatus, setActiveStatus] = useState('');
+  const [searchInput, setSearchInput] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState('');
   const [page, setPage] = useState(1);
 
   useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchInput.trim());
+      setPage(1);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
+
+  useEffect(() => {
     let active = true;
     setLoading(true);
-    fetchAdminMarketplaceListings({ page, limit: 6, status: activeStatus })
+    fetchAdminMarketplaceListings({
+      page,
+      limit: 6,
+      search: debouncedSearch,
+      status: activeStatus,
+    })
       .then((response) => {
         if (active) {
           setListings(response.data?.listings || []);
@@ -41,7 +56,7 @@ export default function MarketplaceListingsPage() {
     return () => {
       active = false;
     };
-  }, [activeStatus, page]);
+  }, [activeStatus, debouncedSearch, page]);
 
   return (
     <section className="space-y-4">
@@ -64,6 +79,16 @@ export default function MarketplaceListingsPage() {
           </button>
         ))}
       </div>
+      <label className="block max-w-sm">
+        <span className="sr-only">Search marketplace listings</span>
+        <input
+          type="search"
+          value={searchInput}
+          onChange={(event) => setSearchInput(event.target.value)}
+          placeholder="Search products or providers..."
+          className="h-10 w-full rounded-lg border border-slate-200 px-3 text-sm focus:border-blue-500 focus:outline-none"
+        />
+      </label>
       {loading ? (
         <p className="py-12 text-center text-sm text-slate-500">
           Loading marketplace listings...
