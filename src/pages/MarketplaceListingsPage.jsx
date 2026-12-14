@@ -1,6 +1,7 @@
 import { BookOpen, Loader2, Package, Smartphone, Trash2, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { extractApiError } from '../services/authService';
+import Pagination from '../components/common/Pagination';
 import MarketplaceListingDetailsModal from '../components/marketplace/MarketplaceListingDetailsModal';
 import ProviderDetailsModal from '../components/providers/ProviderDetailsModal';
 import { fetchAdminProviderById } from '../services/providerManagementService';
@@ -18,6 +19,7 @@ const LISTING_STATUSES = [
   { value: 'DEACTIVATED', label: 'Suspended', countKey: 'deactivated' },
   { value: 'REPORTED', label: 'Reported', countKey: 'reported' },
 ];
+const PAGE_LIMIT = 6;
 
 const STATUS_STYLES = {
   AVAILABLE: 'bg-emerald-500 text-white',
@@ -63,6 +65,8 @@ export default function MarketplaceListingsPage() {
   const [category, setCategory] = useState('');
   const [sort, setSort] = useState('recent');
   const [listings, setListings] = useState([]);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
   const [categories, setCategories] = useState([]);
   const [counts, setCounts] = useState({});
   const [selectedListingIds, setSelectedListingIds] = useState([]);
@@ -98,7 +102,7 @@ export default function MarketplaceListingsPage() {
     setLoading(true);
     fetchAdminMarketplaceListings({
       page,
-      limit: 6,
+      limit: PAGE_LIMIT,
       search: debouncedSearch,
       status: activeStatus,
       category,
@@ -107,6 +111,8 @@ export default function MarketplaceListingsPage() {
       .then((response) => {
         if (active) {
           setListings(response.data?.listings || []);
+          setTotal(response.total ?? 0);
+          setTotalPages(response.totalPages || 1);
           setCategories(response.data?.categories || []);
           if (response.counts) setCounts(response.counts);
           setErrorMessage('');
@@ -459,6 +465,15 @@ export default function MarketplaceListingsPage() {
             </tbody>
           </table>
         </div>
+      )}
+      {!loading && !errorMessage && (
+        <Pagination
+          page={page}
+          limit={PAGE_LIMIT}
+          total={total}
+          totalPages={totalPages}
+          onPageChange={setPage}
+        />
       )}
       {deleteDialogOpen && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/45 p-4">
