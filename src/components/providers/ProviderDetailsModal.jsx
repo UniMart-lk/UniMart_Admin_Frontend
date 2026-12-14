@@ -50,7 +50,7 @@ export default function ProviderDetailsModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[1px] flex items-center justify-center p-4"
+      className={`fixed inset-0 ${readOnly ? 'z-[60]' : 'z-50'} bg-slate-900/45 backdrop-blur-[1px] flex items-center justify-center p-4`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="provider-details-title"

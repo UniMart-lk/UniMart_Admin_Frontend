@@ -68,7 +68,7 @@ export default function MarketplaceListingDetailsModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="marketplace-listing-title"
-        className="w-full max-w-3xl max-h-[92vh] overflow-hidden rounded-2xl bg-white"
+        className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white"
       >
         <header className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
           <h2 id="marketplace-listing-title" className="font-bold text-slate-900">
@@ -83,7 +83,7 @@ export default function MarketplaceListingDetailsModal({
             Listing #{listing.id}
           </p>
         )}
-        <div className="overflow-y-auto p-6">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-6">
           {loading ? (
             <p className="py-16 text-center text-sm text-slate-500">
               Loading product details...
@@ -153,23 +153,10 @@ export default function MarketplaceListingDetailsModal({
                 <BadgeCheck className="h-3.5 w-3.5" />
                 Product details loaded from the marketplace database.
               </p>
-              {details.length > 0 && (
-                <section>
-                  <h4 className="mb-2 text-sm font-bold text-slate-900">Product Specifications</h4>
-                  <dl className="grid gap-2 sm:grid-cols-2">
-                    {details.map((item, index) => (
-                      <div key={`${item.label}-${index}`} className="rounded-lg bg-slate-50 px-3 py-2 text-sm">
-                        <dt className="text-xs text-slate-500">{item.label || 'Detail'}</dt>
-                        <dd className="mt-0.5 font-medium text-slate-800">{String(item.value ?? '—')}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                </section>
-              )}
               <section className="rounded-xl border border-slate-200 p-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-xs text-slate-500">Listed by</p>
+                    <p className="text-xs text-slate-500">Provider Profile</p>
                     <p className="truncate font-semibold text-slate-900">{providerName}</p>
                     <p className="truncate text-xs text-slate-500">
                       {listing.provider?.user?.email || 'Email unavailable'}
@@ -179,10 +166,11 @@ export default function MarketplaceListingDetailsModal({
                     type="button"
                     onClick={() => onViewProvider(listing.provider?.id)}
                     disabled={!listing.provider?.id}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-[#2563EB] hover:bg-blue-100 disabled:opacity-50"
+                    aria-label={`View profile for ${providerName}`}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-[#2563EB] hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <Store className="h-3.5 w-3.5" />
-                    View Provider Profile
+                    View Profile
                   </button>
                 </div>
                 <div className="mt-3 flex flex-wrap gap-4 text-xs text-slate-500">
@@ -198,6 +186,19 @@ export default function MarketplaceListingDetailsModal({
                   )}
                 </div>
               </section>
+              {details.length > 0 && (
+                <section>
+                  <h4 className="mb-2 text-sm font-bold text-slate-900">Product Specifications</h4>
+                  <dl className="grid gap-2 sm:grid-cols-2">
+                    {details.map((item, index) => (
+                      <div key={`${item.label}-${index}`} className="rounded-lg bg-slate-50 px-3 py-2 text-sm">
+                        <dt className="text-xs text-slate-500">{item.label || 'Detail'}</dt>
+                        <dd className="mt-0.5 font-medium text-slate-800">{String(item.value ?? '—')}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </section>
+              )}
               {listing.reports?.length > 0 && (
                 <section className="rounded-xl border border-red-200 bg-red-50/60 p-4">
                   <h4 className="inline-flex items-center gap-2 text-sm font-bold text-red-800">
