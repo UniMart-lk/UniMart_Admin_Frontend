@@ -3,11 +3,11 @@ import { extractApiError } from '../services/authService';
 import { fetchAdminMarketplaceListings } from '../services/marketplaceManagementService';
 
 const LISTING_STATUSES = [
-  { value: '', label: 'All' },
-  { value: 'AVAILABLE', label: 'Available' },
-  { value: 'SOLD', label: 'Sold' },
-  { value: 'DEACTIVATED', label: 'Suspended' },
-  { value: 'REPORTED', label: 'Reported' },
+  { value: '', label: 'All', countKey: 'all' },
+  { value: 'AVAILABLE', label: 'Available', countKey: 'available' },
+  { value: 'SOLD', label: 'Sold', countKey: 'sold' },
+  { value: 'DEACTIVATED', label: 'Suspended', countKey: 'deactivated' },
+  { value: 'REPORTED', label: 'Reported', countKey: 'reported' },
 ];
 
 export default function MarketplaceListingsPage() {
@@ -18,6 +18,7 @@ export default function MarketplaceListingsPage() {
   const [sort, setSort] = useState('recent');
   const [listings, setListings] = useState([]);
   const [categories, setCategories] = useState([]);
+  const [counts, setCounts] = useState({});
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState('');
   const [page, setPage] = useState(1);
@@ -45,6 +46,7 @@ export default function MarketplaceListingsPage() {
         if (active) {
           setListings(response.data?.listings || []);
           setCategories(response.data?.categories || []);
+          if (response.counts) setCounts(response.counts);
           setErrorMessage('');
         }
       })
@@ -78,10 +80,17 @@ export default function MarketplaceListingsPage() {
             key={status.value || 'all'}
             type="button"
             aria-pressed={activeStatus === status.value}
-            onClick={() => setActiveStatus(status.value)}
-            className="rounded-full border border-slate-200 px-3 py-2 text-xs"
+            onClick={() => {
+              setActiveStatus(status.value);
+              setPage(1);
+            }}
+            className={`rounded-full border px-3 py-2 text-xs ${
+              activeStatus === status.value
+                ? 'border-blue-600 bg-blue-600 text-white'
+                : 'border-slate-200 bg-white text-slate-700'
+            }`}
           >
-            {status.label}
+            {status.label} ({Number(counts[status.countKey] || 0).toLocaleString()})
           </button>
         ))}
       </div>
