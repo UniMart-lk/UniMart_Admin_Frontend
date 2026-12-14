@@ -5,6 +5,7 @@ import { AuthProvider } from './context/AuthContext';
 import { useAuth } from './context/useAuth';
 import DashboardPage from './pages/DashboardPage';
 import LoginPage from './pages/LoginPage';
+import MarketplaceListingsPage from './pages/MarketplaceListingsPage';
 import PlaceholderPage from './pages/PlaceholderPage';
 import ProvidersPage from './pages/ProvidersPage';
 import UsersPage from './pages/UsersPage';
@@ -62,14 +63,14 @@ function App() {
             <Route path="dashboard" element={<Navigate to="/" replace />} />
             <Route path="users" element={<UsersPage />} />
             <Route path="providers" element={<ProvidersPage />} />
+            <Route
+              path="marketplace-listings"
+              element={<MarketplaceListingsPage />}
+            />
             <Route path="verifications" element={<VerificationsPage />} />
             <Route
               path="verifications/:id"
               element={<VerificationDetailsPage />}
-            />
-            <Route
-              path="marketplace-listings"
-              element={<PlaceholderPage title="Marketplace Listings" />}
             />
             <Route
               path="rental-listings"
