@@ -21,3 +21,18 @@ export async function fetchAdminMarketplaceListingById(listingId) {
   const response = await api.get(`/admin/marketplace-listings/${listingId}`);
   return response.data?.data?.listing;
 }
+
+export async function updateAdminMarketplaceListingStatus(listingId, status, note = '') {
+  const response = await api.patch(`/admin/marketplace-listings/${listingId}/status`, {
+    status,
+    note,
+  });
+  return response.data;
+}
+
+export async function bulkDeleteAdminMarketplaceListings(ids, note = '') {
+  const response = await api.delete('/admin/marketplace-listings', {
+    data: { ids, note },
+  });
+  return response.data;
+}
