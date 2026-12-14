@@ -36,7 +36,12 @@ export const ADMIN_NAV_ITEMS = [
     badgeKey: 'pendingVerifications',
     badge: 0,
   },
-  { path: '/marketplace-listings', label: 'Marketplace Listings', icon: Archive },
+  {
+    path: '/marketplace-listings',
+    label: 'Marketplace Listings',
+    hideHeaderSearch: true,
+    icon: Archive,
+  },
   { path: '/rental-listings', label: 'Rental Listings', icon: Car },
   { path: '/categories', label: 'Categories', icon: Tag },
   { path: '/reports', label: 'Reports', icon: Flag, badge: 3 },
