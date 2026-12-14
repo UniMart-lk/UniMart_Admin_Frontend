@@ -10,6 +10,20 @@ const LISTING_STATUSES = [
   { value: 'REPORTED', label: 'Reported', countKey: 'reported' },
 ];
 
+function getProviderName(provider) {
+  return (
+    provider?.displayName ||
+    provider?.user?.userProfile?.fullName ||
+    provider?.user?.email?.split('@')?.[0] ||
+    'Provider'
+  );
+}
+
+function formatPrice(value) {
+  const amount = Number(value);
+  return Number.isFinite(amount) ? `LKR ${amount.toLocaleString()}` : '—';
+}
+
 export default function MarketplaceListingsPage() {
   const [activeStatus, setActiveStatus] = useState('');
   const [searchInput, setSearchInput] = useState('');
@@ -144,13 +158,40 @@ export default function MarketplaceListingsPage() {
           {errorMessage}
         </p>
       ) : (
-        <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
-          {listings.map((listing) => (
-            <li key={listing.id} className="px-4 py-3 text-sm text-slate-800">
-              {listing.title}
-            </li>
-          ))}
-        </ul>
+        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+          <table className="w-full min-w-[850px] text-left text-sm">
+            <thead className="bg-slate-100 text-xs uppercase text-slate-500">
+              <tr>
+                <th className="px-5 py-3">Listing</th>
+                <th className="px-4 py-3">Provider</th>
+                <th className="px-4 py-3">Category</th>
+                <th className="px-4 py-3">Price</th>
+                <th className="px-4 py-3">Status</th>
+                <th className="px-5 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {listings.length ? listings.map((listing) => (
+                <tr key={listing.id}>
+                  <td className="px-5 py-3 font-medium text-slate-900">{listing.title}</td>
+                  <td className="px-4 py-3 text-slate-700">{getProviderName(listing.provider)}</td>
+                  <td className="px-4 py-3 text-slate-500">{listing.category?.name || 'Uncategorized'}</td>
+                  <td className="px-4 py-3 font-medium text-slate-800">{formatPrice(listing.price)}</td>
+                  <td className="px-4 py-3 text-slate-600">{listing.status}</td>
+                  <td className="px-5 py-3 text-right">
+                    <button type="button" className="font-semibold text-blue-600">View</button>
+                  </td>
+                </tr>
+              )) : (
+                <tr>
+                  <td colSpan={6} className="px-6 py-14 text-center text-slate-400">
+                    No matching marketplace listings found.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       )}
     </section>
   );
