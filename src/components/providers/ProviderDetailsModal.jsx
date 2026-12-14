@@ -32,6 +32,7 @@ export default function ProviderDetailsModal({
   onToggleAccountStatus,
   onVerifyDecision,
   onClose,
+  readOnly = false,
 }) {
   if (!provider && !loading && !error) return null;
 
@@ -225,20 +226,22 @@ export default function ProviderDetailsModal({
         {/* Footer */}
         {!loading && provider && (
           <div className="px-6 py-3.5 border-t border-slate-100 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2.5">
-            <div className="flex items-center gap-2">
-              {provider.verificationStatus !== 'VERIFIED' && (
-                <button
-                  type="button"
-                  disabled={actionLoading}
-                  onClick={() => onVerifyDecision(provider.id, 'VERIFIED')}
-                  className="px-3.5 py-2 rounded-lg bg-[#10B981] hover:bg-emerald-600 text-white text-xs font-semibold disabled:opacity-60 cursor-pointer"
-                >
-                  Approve Verification
-                </button>
-              )}
-            </div>
+            {!readOnly && (
+              <div className="flex items-center gap-2">
+                {provider.verificationStatus !== 'VERIFIED' && (
+                  <button
+                    type="button"
+                    disabled={actionLoading}
+                    onClick={() => onVerifyDecision(provider.id, 'VERIFIED')}
+                    className="px-3.5 py-2 rounded-lg bg-[#10B981] hover:bg-emerald-600 text-white text-xs font-semibold disabled:opacity-60 cursor-pointer"
+                  >
+                    Approve Verification
+                  </button>
+                )}
+              </div>
+            )}
 
-            <div className="flex items-center gap-2.5">
+            <div className={`flex items-center gap-2.5 ${readOnly ? 'ml-auto' : ''}`}>
               <button
                 type="button"
                 onClick={onClose}
@@ -246,27 +249,29 @@ export default function ProviderDetailsModal({
               >
                 Close
               </button>
-              <button
-                type="button"
-                disabled={actionLoading}
-                onClick={() =>
-                  onToggleAccountStatus(
-                    user.id,
-                    isAccountActive ? 'SUSPENDED' : 'ACTIVE'
-                  )
-                }
-                className={`px-4 py-2 rounded-lg text-xs font-semibold text-white transition-colors disabled:opacity-60 cursor-pointer ${
-                  isAccountActive
-                    ? 'bg-[#EF4444] hover:bg-red-600'
-                    : 'bg-[#2563EB] hover:bg-blue-700'
-                }`}
-              >
-                {actionLoading
-                  ? 'Updating...'
-                  : isAccountActive
-                    ? 'Suspend Provider'
-                    : 'Activate Provider'}
-              </button>
+              {!readOnly && (
+                <button
+                  type="button"
+                  disabled={actionLoading}
+                  onClick={() =>
+                    onToggleAccountStatus(
+                      user.id,
+                      isAccountActive ? 'SUSPENDED' : 'ACTIVE'
+                    )
+                  }
+                  className={`px-4 py-2 rounded-lg text-xs font-semibold text-white transition-colors disabled:opacity-60 cursor-pointer ${
+                    isAccountActive
+                      ? 'bg-[#EF4444] hover:bg-red-600'
+                      : 'bg-[#2563EB] hover:bg-blue-700'
+                  }`}
+                >
+                  {actionLoading
+                    ? 'Updating...'
+                    : isAccountActive
+                      ? 'Suspend Provider'
+                      : 'Activate Provider'}
+                </button>
+              )}
             </div>
           </div>
         )}
