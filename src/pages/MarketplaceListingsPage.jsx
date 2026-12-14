@@ -2,6 +2,8 @@ import { BookOpen, Loader2, Package, Smartphone, Trash2, X } from 'lucide-react'
 import { useEffect, useState } from 'react';
 import { extractApiError } from '../services/authService';
 import MarketplaceListingDetailsModal from '../components/marketplace/MarketplaceListingDetailsModal';
+import ProviderDetailsModal from '../components/providers/ProviderDetailsModal';
+import { fetchAdminProviderById } from '../services/providerManagementService';
 import {
   bulkDeleteAdminMarketplaceListings,
   fetchAdminMarketplaceListingById,
@@ -77,6 +79,9 @@ export default function MarketplaceListingsPage() {
   const [detailListing, setDetailListing] = useState(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState('');
+  const [providerDetails, setProviderDetails] = useState(null);
+  const [providerLoading, setProviderLoading] = useState(false);
+  const [providerError, setProviderError] = useState('');
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
 
@@ -215,6 +220,23 @@ export default function MarketplaceListingsPage() {
       );
     } finally {
       setDetailLoading(false);
+    }
+  };
+
+  const handleViewProvider = async (providerId) => {
+    if (!providerId) return;
+    setProviderDetails(null);
+    setProviderError('');
+    setProviderLoading(true);
+    try {
+      const provider = await fetchAdminProviderById(providerId);
+      setProviderDetails(provider);
+    } catch (error) {
+      setProviderError(
+        extractApiError(error, 'Could not load provider profile.')
+      );
+    } finally {
+      setProviderLoading(false);
     }
   };
 
@@ -559,11 +581,25 @@ export default function MarketplaceListingsPage() {
           listing={detailListing}
           loading={detailLoading}
           error={detailError}
-          onViewProvider={() => {}}
+          onViewProvider={handleViewProvider}
           onClose={() => {
             setDetailListing(null);
             setDetailError('');
           }}
+        />
+      )}
+      {(providerLoading || providerError || providerDetails) && (
+        <ProviderDetailsModal
+          provider={providerDetails}
+          loading={providerLoading}
+          error={providerError}
+          onToggleAccountStatus={() => {}}
+          onVerifyDecision={() => {}}
+          onClose={() => {
+            setProviderDetails(null);
+            setProviderError('');
+          }}
+          readOnly
         />
       )}
     </section>
