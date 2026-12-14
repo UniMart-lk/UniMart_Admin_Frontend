@@ -57,6 +57,7 @@ export default function MarketplaceListingsPage() {
   const [listings, setListings] = useState([]);
   const [categories, setCategories] = useState([]);
   const [counts, setCounts] = useState({});
+  const [selectedListingIds, setSelectedListingIds] = useState([]);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState('');
   const [page, setPage] = useState(1);
@@ -103,6 +104,30 @@ export default function MarketplaceListingsPage() {
       active = false;
     };
   }, [activeStatus, category, debouncedSearch, page, sort]);
+
+  const allOnPageSelected =
+    listings.length > 0 &&
+    listings.every((listing) =>
+      selectedListingIds.includes(Number(listing.id))
+    );
+
+  const toggleSelectAll = () => {
+    const currentPageIds = listings.map((listing) => Number(listing.id));
+    setSelectedListingIds((previous) =>
+      allOnPageSelected
+        ? previous.filter((id) => !currentPageIds.includes(id))
+        : [...new Set([...previous, ...currentPageIds])]
+    );
+  };
+
+  const toggleListingSelection = (listingId) => {
+    const id = Number(listingId);
+    setSelectedListingIds((previous) =>
+      previous.includes(id)
+        ? previous.filter((selectedId) => selectedId !== id)
+        : [...previous, id]
+    );
+  };
 
   return (
     <section className="space-y-4">
@@ -186,6 +211,15 @@ export default function MarketplaceListingsPage() {
           <table className="w-full min-w-[850px] text-left text-sm">
             <thead className="bg-slate-100 text-xs uppercase text-slate-500">
               <tr>
+                <th className="w-11 pl-5 pr-2 py-3">
+                  <input
+                    type="checkbox"
+                    checked={allOnPageSelected}
+                    onChange={toggleSelectAll}
+                    aria-label="Select all marketplace listings on this page"
+                    className="h-4 w-4 accent-blue-600"
+                  />
+                </th>
                 <th className="px-5 py-3">Listing</th>
                 <th className="px-4 py-3">Provider</th>
                 <th className="px-4 py-3">Category</th>
@@ -197,6 +231,15 @@ export default function MarketplaceListingsPage() {
             <tbody className="divide-y divide-slate-100">
               {listings.length ? listings.map((listing) => (
                 <tr key={listing.id}>
+                  <td className="pl-5 pr-2 py-3">
+                    <input
+                      type="checkbox"
+                      checked={selectedListingIds.includes(Number(listing.id))}
+                      onChange={() => toggleListingSelection(listing.id)}
+                      aria-label={`Select ${listing.title}`}
+                      className="h-4 w-4 accent-blue-600"
+                    />
+                  </td>
                   <td className="px-5 py-3 font-medium text-slate-900">
                     <div className="flex items-center gap-3">
                       {listing.images?.[0]?.imageUrl ? (
@@ -235,7 +278,7 @@ export default function MarketplaceListingsPage() {
                 </tr>
               )) : (
                 <tr>
-                  <td colSpan={6} className="px-6 py-14 text-center text-slate-400">
+                  <td colSpan={7} className="px-6 py-14 text-center text-slate-400">
                     No matching marketplace listings found.
                   </td>
                 </tr>
