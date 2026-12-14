@@ -70,6 +70,8 @@ export default function MarketplaceListingsPage() {
   const [feedback, setFeedback] = useState('');
   const [busyListingId, setBusyListingId] = useState(null);
   const [errorMessage, setErrorMessage] = useState('');
+  const [statusDialogListing, setStatusDialogListing] = useState(null);
+  const [statusNote, setStatusNote] = useState('');
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
 
@@ -171,12 +173,27 @@ export default function MarketplaceListingsPage() {
         `"${listing.title}" ${status === 'DEACTIVATED' ? 'suspended' : 'reactivated'} successfully. The provider was notified.`
       );
       setRefreshAttempt((current) => current + 1);
+      return true;
     } catch (error) {
       setErrorMessage(
         extractApiError(error, 'Could not update the marketplace listing status.')
       );
+      return false;
     } finally {
       setBusyListingId(null);
+    }
+  };
+
+  const handleSuspendListing = async () => {
+    if (!statusDialogListing) return;
+    const updated = await handleListingStatusChange(
+      statusDialogListing,
+      'DEACTIVATED',
+      statusNote.trim()
+    );
+    if (updated) {
+      setStatusDialogListing(null);
+      setStatusNote('');
     }
   };
 
@@ -360,13 +377,14 @@ export default function MarketplaceListingsPage() {
                       {listing.status === 'AVAILABLE' && (
                         <button
                           type="button"
-                          disabled={busyListingId === listing.id}
-                          onClick={() =>
-                            handleListingStatusChange(listing, 'DEACTIVATED')
-                          }
-                          className="rounded-lg border border-amber-300 px-3 py-2 text-xs font-semibold text-amber-700 disabled:opacity-60"
+                          onClick={() => {
+                            setStatusNote('');
+                            setErrorMessage('');
+                            setStatusDialogListing(listing);
+                          }}
+                          className="rounded-lg border border-amber-300 px-3 py-2 text-xs font-semibold text-amber-700"
                         >
-                          {busyListingId === listing.id ? 'Saving...' : 'Suspend'}
+                          Suspend
                         </button>
                       )}
                       {listing.status === 'DEACTIVATED' && (
@@ -454,6 +472,58 @@ export default function MarketplaceListingsPage() {
               >
                 {deleteBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 {deleteBusy ? 'Deleting...' : 'Delete Selected'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {statusDialogListing && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/45 p-4">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="suspend-listing-title"
+            className="w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl"
+          >
+            <div className="border-b border-slate-100 px-5 py-4">
+              <h2 id="suspend-listing-title" className="font-bold text-slate-900">
+                Suspend listing?
+              </h2>
+              <p className="mt-1 text-sm text-slate-500">
+                The provider will be notified that “{statusDialogListing.title}” has been suspended.
+              </p>
+            </div>
+            <div className="p-5">
+              <label htmlFor="listing-suspension-note" className="block text-xs font-semibold text-slate-700">
+                Note for provider <span className="font-normal text-slate-400">(optional)</span>
+              </label>
+              <textarea
+                id="listing-suspension-note"
+                value={statusNote}
+                onChange={(event) => setStatusNote(event.target.value)}
+                maxLength={1000}
+                rows={4}
+                placeholder="Explain why this listing is being suspended..."
+                className="mt-2 w-full resize-y rounded-lg border border-slate-200 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none"
+              />
+            </div>
+            <div className="flex justify-end gap-2 border-t border-slate-100 bg-slate-50 px-5 py-3">
+              <button
+                type="button"
+                disabled={busyListingId === statusDialogListing.id}
+                onClick={() => setStatusDialogListing(null)}
+                className="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 disabled:opacity-60"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={busyListingId === statusDialogListing.id}
+                onClick={handleSuspendListing}
+                className="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-3.5 py-2 text-xs font-semibold text-white disabled:opacity-60"
+              >
+                {busyListingId === statusDialogListing.id && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                {busyListingId === statusDialogListing.id ? 'Suspending...' : 'Suspend Listing'}
               </button>
             </div>
           </div>
