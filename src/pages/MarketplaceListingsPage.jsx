@@ -4,6 +4,7 @@ import { extractApiError } from '../services/authService';
 import {
   bulkDeleteAdminMarketplaceListings,
   fetchAdminMarketplaceListings,
+  updateAdminMarketplaceListingStatus,
 } from '../services/marketplaceManagementService';
 
 const LISTING_STATUSES = [
@@ -67,8 +68,9 @@ export default function MarketplaceListingsPage() {
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [refreshAttempt, setRefreshAttempt] = useState(0);
   const [feedback, setFeedback] = useState('');
-  const [loading, setLoading] = useState(true);
+  const [busyListingId, setBusyListingId] = useState(null);
   const [errorMessage, setErrorMessage] = useState('');
+  const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
 
   useEffect(() => {
@@ -159,6 +161,25 @@ export default function MarketplaceListingsPage() {
     }
   };
 
+  const handleListingStatusChange = async (listing, status, note = '') => {
+    setBusyListingId(listing.id);
+    setErrorMessage('');
+    setFeedback('');
+    try {
+      await updateAdminMarketplaceListingStatus(listing.id, status, note);
+      setFeedback(
+        `"${listing.title}" ${status === 'DEACTIVATED' ? 'suspended' : 'reactivated'} successfully. The provider was notified.`
+      );
+      setRefreshAttempt((current) => current + 1);
+    } catch (error) {
+      setErrorMessage(
+        extractApiError(error, 'Could not update the marketplace listing status.')
+      );
+    } finally {
+      setBusyListingId(null);
+    }
+  };
+
   return (
     <section className="space-y-4">
       <header>
@@ -209,6 +230,11 @@ export default function MarketplaceListingsPage() {
       {feedback && (
         <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
           {feedback}
+        </div>
+      )}
+      {errorMessage && (
+        <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          {errorMessage}
         </div>
       )}
       <label className="block max-w-sm">
@@ -327,7 +353,35 @@ export default function MarketplaceListingsPage() {
                     })()}
                   </td>
                   <td className="px-5 py-3 text-right">
-                    <button type="button" className="font-semibold text-blue-600">View</button>
+                    <div className="inline-flex items-center gap-3">
+                      <button type="button" className="font-semibold text-blue-600">
+                        View
+                      </button>
+                      {listing.status === 'AVAILABLE' && (
+                        <button
+                          type="button"
+                          disabled={busyListingId === listing.id}
+                          onClick={() =>
+                            handleListingStatusChange(listing, 'DEACTIVATED')
+                          }
+                          className="rounded-lg border border-amber-300 px-3 py-2 text-xs font-semibold text-amber-700 disabled:opacity-60"
+                        >
+                          {busyListingId === listing.id ? 'Saving...' : 'Suspend'}
+                        </button>
+                      )}
+                      {listing.status === 'DEACTIVATED' && (
+                        <button
+                          type="button"
+                          disabled={busyListingId === listing.id}
+                          onClick={() =>
+                            handleListingStatusChange(listing, 'AVAILABLE')
+                          }
+                          className="rounded-lg border border-blue-300 px-3 py-2 text-xs font-semibold text-blue-600 disabled:opacity-60"
+                        >
+                          {busyListingId === listing.id ? 'Saving...' : 'Activate'}
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               )) : (
