@@ -14,7 +14,10 @@ export default function MarketplaceListingsPage() {
   const [activeStatus, setActiveStatus] = useState('');
   const [searchInput, setSearchInput] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [category, setCategory] = useState('');
+  const [sort, setSort] = useState('recent');
   const [listings, setListings] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState('');
   const [page, setPage] = useState(1);
@@ -35,10 +38,13 @@ export default function MarketplaceListingsPage() {
       limit: 6,
       search: debouncedSearch,
       status: activeStatus,
+      category,
+      sort,
     })
       .then((response) => {
         if (active) {
           setListings(response.data?.listings || []);
+          setCategories(response.data?.categories || []);
           setErrorMessage('');
         }
       })
@@ -56,7 +62,7 @@ export default function MarketplaceListingsPage() {
     return () => {
       active = false;
     };
-  }, [activeStatus, debouncedSearch, page]);
+  }, [activeStatus, category, debouncedSearch, page, sort]);
 
   return (
     <section className="space-y-4">
@@ -89,6 +95,37 @@ export default function MarketplaceListingsPage() {
           className="h-10 w-full rounded-lg border border-slate-200 px-3 text-sm focus:border-blue-500 focus:outline-none"
         />
       </label>
+      <div className="flex flex-wrap gap-2">
+        <select
+          value={category}
+          onChange={(event) => {
+            setCategory(event.target.value);
+            setPage(1);
+          }}
+          aria-label="Filter by category"
+          className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm"
+        >
+          <option value="">All Categories</option>
+          {categories.map((item) => (
+            <option key={item.id} value={item.name}>{item.name}</option>
+          ))}
+        </select>
+        <select
+          value={sort}
+          onChange={(event) => {
+            setSort(event.target.value);
+            setPage(1);
+          }}
+          aria-label="Sort marketplace listings"
+          className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm"
+        >
+          <option value="recent">Newest</option>
+          <option value="oldest">Oldest</option>
+          <option value="price_asc">Price: Low to High</option>
+          <option value="price_desc">Price: High to Low</option>
+          <option value="title_asc">Title: A-Z</option>
+        </select>
+      </div>
       {loading ? (
         <p className="py-12 text-center text-sm text-slate-500">
           Loading marketplace listings...
