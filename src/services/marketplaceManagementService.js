@@ -16,3 +16,8 @@ export async function fetchAdminMarketplaceListings({
   const response = await api.get('/admin/marketplace-listings', { params });
   return response.data;
 }
+
+export async function fetchAdminMarketplaceListingById(listingId) {
+  const response = await api.get(`/admin/marketplace-listings/${listingId}`);
+  return response.data?.data?.listing;
+}
