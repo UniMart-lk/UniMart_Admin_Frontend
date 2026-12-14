@@ -2,6 +2,7 @@ import {
   BadgeCheck,
   Calendar,
   Eye,
+  Flag,
   MapPin,
   Package,
   Star,
@@ -197,6 +198,27 @@ export default function MarketplaceListingDetailsModal({
                   )}
                 </div>
               </section>
+              {listing.reports?.length > 0 && (
+                <section className="rounded-xl border border-red-200 bg-red-50/60 p-4">
+                  <h4 className="inline-flex items-center gap-2 text-sm font-bold text-red-800">
+                    <Flag className="h-4 w-4" />
+                    Listing Reports
+                  </h4>
+                  <div className="mt-3 space-y-3">
+                    {listing.reports.map((report) => (
+                      <div key={report.id} className="rounded-lg border border-red-100 bg-white p-3 text-xs">
+                        <p className="font-semibold text-slate-800">
+                          {report.reasonType} · {report.status}
+                        </p>
+                        <p className="mt-1 text-slate-600">{report.description}</p>
+                        <p className="mt-1 text-slate-400">
+                          Reported by {report.reporter?.email || 'user'} · {formatDate(report.createdAt)}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
             </div>
           )}
         </div>
