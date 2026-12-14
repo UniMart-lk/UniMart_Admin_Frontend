@@ -1,4 +1,13 @@
-import { BadgeCheck, Calendar, Eye, MapPin, Package, X } from 'lucide-react';
+import {
+  BadgeCheck,
+  Calendar,
+  Eye,
+  MapPin,
+  Package,
+  Star,
+  Store,
+  X,
+} from 'lucide-react';
 
 function formatPrice(value) {
   const amount = Number(value);
@@ -10,14 +19,25 @@ function formatDate(value) {
   return new Date(value).toLocaleString();
 }
 
+function getProviderName(provider) {
+  return (
+    provider?.displayName ||
+    provider?.user?.userProfile?.fullName ||
+    provider?.user?.email?.split('@')?.[0] ||
+    'Provider'
+  );
+}
+
 export default function MarketplaceListingDetailsModal({
   listing,
   loading,
   error,
+  onViewProvider,
   onClose,
 }) {
   if (!listing && !loading && !error) return null;
 
+  const providerName = getProviderName(listing?.provider);
   const status =
     listing?.reports?.some((report) =>
       ['PENDING', 'UNDER_REVIEW'].includes(report.status)
@@ -145,6 +165,38 @@ export default function MarketplaceListingDetailsModal({
                   </dl>
                 </section>
               )}
+              <section className="rounded-xl border border-slate-200 p-4">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-xs text-slate-500">Listed by</p>
+                    <p className="truncate font-semibold text-slate-900">{providerName}</p>
+                    <p className="truncate text-xs text-slate-500">
+                      {listing.provider?.user?.email || 'Email unavailable'}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onViewProvider(listing.provider?.id)}
+                    disabled={!listing.provider?.id}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-[#2563EB] hover:bg-blue-100 disabled:opacity-50"
+                  >
+                    <Store className="h-3.5 w-3.5" />
+                    View Provider Profile
+                  </button>
+                </div>
+                <div className="mt-3 flex flex-wrap gap-4 text-xs text-slate-500">
+                  <span className="inline-flex items-center gap-1">
+                    <Star className="h-3.5 w-3.5 text-amber-500" />
+                    {Number(listing.provider?.overallRating || 0).toFixed(1)}
+                    {' '}({listing.provider?.totalReviews || 0} reviews)
+                  </span>
+                  {listing.buyer && (
+                    <span>
+                      Buyer: {listing.buyer.userProfile?.fullName || listing.buyer.email}
+                    </span>
+                  )}
+                </div>
+              </section>
             </div>
           )}
         </div>
