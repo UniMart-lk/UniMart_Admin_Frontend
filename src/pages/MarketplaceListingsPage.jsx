@@ -1,8 +1,10 @@
 import { BookOpen, Loader2, Package, Smartphone, Trash2, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { extractApiError } from '../services/authService';
+import MarketplaceListingDetailsModal from '../components/marketplace/MarketplaceListingDetailsModal';
 import {
   bulkDeleteAdminMarketplaceListings,
+  fetchAdminMarketplaceListingById,
   fetchAdminMarketplaceListings,
   updateAdminMarketplaceListingStatus,
 } from '../services/marketplaceManagementService';
@@ -72,6 +74,9 @@ export default function MarketplaceListingsPage() {
   const [errorMessage, setErrorMessage] = useState('');
   const [statusDialogListing, setStatusDialogListing] = useState(null);
   const [statusNote, setStatusNote] = useState('');
+  const [detailListing, setDetailListing] = useState(null);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [detailError, setDetailError] = useState('');
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
 
@@ -194,6 +199,22 @@ export default function MarketplaceListingsPage() {
     if (updated) {
       setStatusDialogListing(null);
       setStatusNote('');
+    }
+  };
+
+  const handleOpenDetails = async (listing) => {
+    setDetailListing(null);
+    setDetailError('');
+    setDetailLoading(true);
+    try {
+      const details = await fetchAdminMarketplaceListingById(listing.id);
+      setDetailListing(details);
+    } catch (error) {
+      setDetailError(
+        extractApiError(error, 'Could not load marketplace listing details.')
+      );
+    } finally {
+      setDetailLoading(false);
     }
   };
 
@@ -371,7 +392,11 @@ export default function MarketplaceListingsPage() {
                   </td>
                   <td className="px-5 py-3 text-right">
                     <div className="inline-flex items-center gap-3">
-                      <button type="button" className="font-semibold text-blue-600">
+                      <button
+                        type="button"
+                        onClick={() => handleOpenDetails(listing)}
+                        className="font-semibold text-blue-600"
+                      >
                         View
                       </button>
                       {listing.status === 'AVAILABLE' && (
@@ -528,6 +553,18 @@ export default function MarketplaceListingsPage() {
             </div>
           </div>
         </div>
+      )}
+      {(detailLoading || detailError || detailListing) && (
+        <MarketplaceListingDetailsModal
+          listing={detailListing}
+          loading={detailLoading}
+          error={detailError}
+          onViewProvider={() => {}}
+          onClose={() => {
+            setDetailListing(null);
+            setDetailError('');
+          }}
+        />
       )}
     </section>
   );
