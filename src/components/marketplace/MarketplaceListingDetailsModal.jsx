@@ -1,4 +1,14 @@
-import { X } from 'lucide-react';
+import { BadgeCheck, Calendar, Eye, MapPin, Package, X } from 'lucide-react';
+
+function formatPrice(value) {
+  const amount = Number(value);
+  return Number.isFinite(amount) ? `LKR ${amount.toLocaleString()}` : 'Price unavailable';
+}
+
+function formatDate(value) {
+  if (!value) return '—';
+  return new Date(value).toLocaleString();
+}
 
 export default function MarketplaceListingDetailsModal({
   listing,
@@ -7,6 +17,29 @@ export default function MarketplaceListingDetailsModal({
   onClose,
 }) {
   if (!listing && !loading && !error) return null;
+
+  const status =
+    listing?.reports?.some((report) =>
+      ['PENDING', 'UNDER_REVIEW'].includes(report.status)
+    )
+      ? 'REPORTED'
+      : listing?.status;
+  const statusStyles = {
+    AVAILABLE: 'bg-emerald-500 text-white',
+    SOLD: 'bg-slate-400 text-white',
+    DEACTIVATED: 'bg-amber-600 text-white',
+    REPORTED: 'bg-red-500 text-white',
+  };
+  const locationAddress =
+    typeof listing?.locationDetails === 'object'
+      ? listing.locationDetails.address
+      : listing?.location;
+  const details = Array.isArray(listing?.details)
+    ? listing.details
+    : Object.entries(listing?.details || {}).map(([label, value]) => ({
+        label,
+        value,
+      }));
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-900/45 flex items-center justify-center p-4">
@@ -24,6 +57,11 @@ export default function MarketplaceListingDetailsModal({
             <X className="h-5 w-5" />
           </button>
         </header>
+        {listing && (
+          <p className="border-b border-slate-100 px-6 py-2 text-xs text-slate-500">
+            Listing #{listing.id}
+          </p>
+        )}
         <div className="overflow-y-auto p-6">
           {loading ? (
             <p className="py-16 text-center text-sm text-slate-500">
@@ -32,7 +70,82 @@ export default function MarketplaceListingDetailsModal({
           ) : error ? (
             <p role="alert" className="text-sm text-red-700">{error}</p>
           ) : (
-            <h3 className="text-xl font-bold text-slate-900">{listing?.title}</h3>
+            <div className="space-y-6">
+              <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_1fr]">
+                <div className="grid grid-cols-2 gap-2">
+                  {(listing.images || []).length ? (
+                    listing.images.map((image) => (
+                      <img
+                        key={image.id}
+                        src={image.imageUrl}
+                        alt={listing.title}
+                        className="h-40 w-full rounded-xl bg-slate-100 object-cover"
+                      />
+                    ))
+                  ) : (
+                    <div className="col-span-2 flex h-40 items-center justify-center rounded-xl bg-slate-100 text-slate-400">
+                      <Package className="h-8 w-8" />
+                    </div>
+                  )}
+                </div>
+                <div className="space-y-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                        {listing.category?.name || 'Uncategorized'}
+                      </p>
+                      <h3 className="mt-1 text-xl font-bold text-slate-900">{listing.title}</h3>
+                    </div>
+                    <span className={`shrink-0 rounded-md px-2.5 py-1 text-[11px] font-semibold ${statusStyles[status] || 'bg-slate-200 text-slate-700'}`}>
+                      {status || 'UNKNOWN'}
+                    </span>
+                  </div>
+                  <p className="text-2xl font-bold text-slate-900">{formatPrice(listing.price)}</p>
+                  <p className="whitespace-pre-wrap text-sm leading-6 text-slate-600">
+                    {listing.description || 'No description provided.'}
+                  </p>
+                  <div className="grid grid-cols-2 gap-3 text-xs">
+                    <div className="rounded-lg bg-slate-50 p-3">
+                      <span className="text-slate-500">Condition</span>
+                      <p className="mt-1 font-semibold text-slate-800">{String(listing.condition || '—').replaceAll('_', ' ')}</p>
+                    </div>
+                    <div className="rounded-lg bg-slate-50 p-3">
+                      <span className="text-slate-500">Negotiable</span>
+                      <p className="mt-1 font-semibold text-slate-800">{listing.allowNegotiation ? 'Yes' : 'No'}</p>
+                    </div>
+                    <div className="rounded-lg bg-slate-50 p-3">
+                      <span className="inline-flex items-center gap-1 text-slate-500"><Eye className="h-3.5 w-3.5" /> Views</span>
+                      <p className="mt-1 font-semibold text-slate-800">{listing.viewsCount ?? 0}</p>
+                    </div>
+                    <div className="rounded-lg bg-slate-50 p-3">
+                      <span className="inline-flex items-center gap-1 text-slate-500"><Calendar className="h-3.5 w-3.5" /> Created</span>
+                      <p className="mt-1 font-semibold text-slate-800">{formatDate(listing.createdAt)}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-2 text-sm text-slate-600">
+                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+                    <span>{locationAddress || listing.location || 'Location not set'}</span>
+                  </div>
+                </div>
+              </div>
+              <p className="inline-flex items-center gap-1 text-[11px] text-slate-400">
+                <BadgeCheck className="h-3.5 w-3.5" />
+                Product details loaded from the marketplace database.
+              </p>
+              {details.length > 0 && (
+                <section>
+                  <h4 className="mb-2 text-sm font-bold text-slate-900">Product Specifications</h4>
+                  <dl className="grid gap-2 sm:grid-cols-2">
+                    {details.map((item, index) => (
+                      <div key={`${item.label}-${index}`} className="rounded-lg bg-slate-50 px-3 py-2 text-sm">
+                        <dt className="text-xs text-slate-500">{item.label || 'Detail'}</dt>
+                        <dd className="mt-0.5 font-medium text-slate-800">{String(item.value ?? '—')}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </section>
+              )}
+            </div>
           )}
         </div>
       </div>
