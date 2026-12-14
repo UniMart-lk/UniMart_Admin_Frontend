@@ -1,3 +1,4 @@
+import { BookOpen, Package, Smartphone } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { extractApiError } from '../services/authService';
 import { fetchAdminMarketplaceListings } from '../services/marketplaceManagementService';
@@ -9,6 +10,29 @@ const LISTING_STATUSES = [
   { value: 'DEACTIVATED', label: 'Suspended', countKey: 'deactivated' },
   { value: 'REPORTED', label: 'Reported', countKey: 'reported' },
 ];
+
+const STATUS_STYLES = {
+  AVAILABLE: 'bg-emerald-500 text-white',
+  SOLD: 'bg-slate-400 text-white',
+  SUSPENDED: 'bg-amber-600 text-white',
+  REPORTED: 'bg-red-500 text-white',
+};
+
+function getListingStatus(listing) {
+  if (listing.reports?.some((report) =>
+    ['PENDING', 'UNDER_REVIEW'].includes(report.status)
+  )) {
+    return 'REPORTED';
+  }
+  return listing.status === 'DEACTIVATED' ? 'SUSPENDED' : listing.status;
+}
+
+function getProductIcon(category = '') {
+  const normalized = category.toLowerCase();
+  if (normalized.includes('book')) return BookOpen;
+  if (normalized.includes('electronic')) return Smartphone;
+  return Package;
+}
 
 function getProviderName(provider) {
   return (
@@ -173,11 +197,38 @@ export default function MarketplaceListingsPage() {
             <tbody className="divide-y divide-slate-100">
               {listings.length ? listings.map((listing) => (
                 <tr key={listing.id}>
-                  <td className="px-5 py-3 font-medium text-slate-900">{listing.title}</td>
+                  <td className="px-5 py-3 font-medium text-slate-900">
+                    <div className="flex items-center gap-3">
+                      {listing.images?.[0]?.imageUrl ? (
+                        <img
+                          src={listing.images[0].imageUrl}
+                          alt=""
+                          className="h-10 w-10 shrink-0 rounded-md bg-slate-100 object-cover"
+                        />
+                      ) : (
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-slate-100 text-slate-500">
+                          {(() => {
+                            const Icon = getProductIcon(listing.category?.name);
+                            return <Icon className="h-5 w-5" />;
+                          })()}
+                        </span>
+                      )}
+                      <span className="line-clamp-2">{listing.title}</span>
+                    </div>
+                  </td>
                   <td className="px-4 py-3 text-slate-700">{getProviderName(listing.provider)}</td>
                   <td className="px-4 py-3 text-slate-500">{listing.category?.name || 'Uncategorized'}</td>
                   <td className="px-4 py-3 font-medium text-slate-800">{formatPrice(listing.price)}</td>
-                  <td className="px-4 py-3 text-slate-600">{listing.status}</td>
+                  <td className="px-4 py-3">
+                    {(() => {
+                      const status = getListingStatus(listing);
+                      return (
+                        <span className={`inline-flex rounded-md px-2.5 py-1 text-[11px] font-semibold ${STATUS_STYLES[status] || 'bg-slate-200 text-slate-700'}`}>
+                          {status || 'Unknown'}
+                        </span>
+                      );
+                    })()}
+                  </td>
                   <td className="px-5 py-3 text-right">
                     <button type="button" className="font-semibold text-blue-600">View</button>
                   </td>
