@@ -1,7 +1,10 @@
-import { BookOpen, Package, Smartphone, Trash2 } from 'lucide-react';
+import { BookOpen, Loader2, Package, Smartphone, Trash2, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { extractApiError } from '../services/authService';
-import { fetchAdminMarketplaceListings } from '../services/marketplaceManagementService';
+import {
+  bulkDeleteAdminMarketplaceListings,
+  fetchAdminMarketplaceListings,
+} from '../services/marketplaceManagementService';
 
 const LISTING_STATUSES = [
   { value: '', label: 'All', countKey: 'all' },
@@ -59,6 +62,11 @@ export default function MarketplaceListingsPage() {
   const [counts, setCounts] = useState({});
   const [selectedListingIds, setSelectedListingIds] = useState([]);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deleteNote, setDeleteNote] = useState('');
+  const [deleteError, setDeleteError] = useState('');
+  const [deleteBusy, setDeleteBusy] = useState(false);
+  const [refreshAttempt, setRefreshAttempt] = useState(0);
+  const [feedback, setFeedback] = useState('');
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState('');
   const [page, setPage] = useState(1);
@@ -104,7 +112,7 @@ export default function MarketplaceListingsPage() {
     return () => {
       active = false;
     };
-  }, [activeStatus, category, debouncedSearch, page, sort]);
+  }, [activeStatus, category, debouncedSearch, page, refreshAttempt, sort]);
 
   const allOnPageSelected =
     listings.length > 0 &&
@@ -128,6 +136,27 @@ export default function MarketplaceListingsPage() {
         ? previous.filter((selectedId) => selectedId !== id)
         : [...previous, id]
     );
+  };
+
+  const handleDeleteListings = async () => {
+    if (!selectedListingIds.length || deleteBusy) return;
+    setDeleteBusy(true);
+    setDeleteError('');
+    try {
+      const deletedCount = selectedListingIds.length;
+      await bulkDeleteAdminMarketplaceListings(selectedListingIds, deleteNote.trim());
+      setFeedback(`${deletedCount} listing${deletedCount === 1 ? '' : 's'} deleted. The provider${deletedCount === 1 ? ' was' : 's were'} notified.`);
+      setDeleteDialogOpen(false);
+      setDeleteNote('');
+      setSelectedListingIds([]);
+      setRefreshAttempt((current) => current + 1);
+    } catch (error) {
+      setDeleteError(
+        extractApiError(error, 'Could not delete the selected marketplace listings.')
+      );
+    } finally {
+      setDeleteBusy(false);
+    }
   };
 
   return (
@@ -165,12 +194,21 @@ export default function MarketplaceListingsPage() {
           </span>
           <button
             type="button"
-            onClick={() => setDeleteDialogOpen(true)}
+            onClick={() => {
+              setDeleteNote('');
+              setDeleteError('');
+              setDeleteDialogOpen(true);
+            }}
             className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-red-200 bg-white px-3.5 text-xs font-semibold text-red-600 hover:bg-red-50"
           >
             <Trash2 className="h-3.5 w-3.5" />
             Delete selected
           </button>
+        </div>
+      )}
+      {feedback && (
+        <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+          {feedback}
         </div>
       )}
       <label className="block max-w-sm">
@@ -301,6 +339,70 @@ export default function MarketplaceListingsPage() {
               )}
             </tbody>
           </table>
+        </div>
+      )}
+      {deleteDialogOpen && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/45 p-4">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-listings-title"
+            className="w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl"
+          >
+            <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4">
+              <div>
+                <h2 id="delete-listings-title" className="font-bold text-slate-900">
+                  Delete selected listings?
+                </h2>
+                <p className="mt-1 text-sm text-slate-500">
+                  {selectedListingIds.length} selected listing{selectedListingIds.length === 1 ? '' : 's'} will be permanently removed. Each provider will be notified.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => !deleteBusy && setDeleteDialogOpen(false)}
+                disabled={deleteBusy}
+                aria-label="Close delete confirmation"
+                className="p-1 text-slate-400 hover:text-slate-700"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="p-5">
+              <label htmlFor="listing-delete-note" className="block text-xs font-semibold text-slate-700">
+                Note for each provider <span className="font-normal text-slate-400">(optional)</span>
+              </label>
+              <textarea
+                id="listing-delete-note"
+                value={deleteNote}
+                onChange={(event) => setDeleteNote(event.target.value)}
+                maxLength={1000}
+                rows={4}
+                placeholder="Explain why these listings are being removed..."
+                className="mt-2 w-full resize-y rounded-lg border border-slate-200 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none"
+              />
+              {deleteError && <p role="alert" className="mt-2 text-xs text-red-700">{deleteError}</p>}
+            </div>
+            <div className="flex justify-end gap-2 border-t border-slate-100 bg-slate-50 px-5 py-3">
+              <button
+                type="button"
+                disabled={deleteBusy}
+                onClick={() => setDeleteDialogOpen(false)}
+                className="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={deleteBusy}
+                onClick={handleDeleteListings}
+                className="inline-flex items-center gap-2 rounded-lg bg-red-600 px-3.5 py-2 text-xs font-semibold text-white disabled:opacity-60"
+              >
+                {deleteBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                {deleteBusy ? 'Deleting...' : 'Delete Selected'}
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </section>
