@@ -33,28 +33,23 @@ export default function MarketplaceListingDetailsModal({
   listing,
   loading,
   error,
+  busy,
+  onDecision,
   onViewProvider,
   onClose,
 }) {
   if (!listing && !loading && !error) return null;
 
   const providerName = getProviderName(listing?.provider);
-  const status =
-    listing?.reports?.some((report) =>
-      ['PENDING', 'UNDER_REVIEW'].includes(report.status)
-    )
-      ? 'REPORTED'
-      : listing?.status;
+  const status = listing?.status;
   const statusStyles = {
     AVAILABLE: 'bg-emerald-500 text-white',
     SOLD: 'bg-slate-400 text-white',
     DEACTIVATED: 'bg-amber-600 text-white',
+    PENDING_REVIEW: 'bg-amber-600 text-white',
     REPORTED: 'bg-red-500 text-white',
   };
-  const locationAddress =
-    typeof listing?.locationDetails === 'object'
-      ? listing.locationDetails.address
-      : listing?.location;
+  const locationAddress = listing?.locationDetails?.address || listing?.location;
   const details = Array.isArray(listing?.details)
     ? listing.details
     : Object.entries(listing?.details || {}).map(([label, value]) => ({
@@ -118,7 +113,7 @@ export default function MarketplaceListingDetailsModal({
                       <h3 className="mt-1 text-xl font-bold text-slate-900">{listing.title}</h3>
                     </div>
                     <span className={`shrink-0 rounded-md px-2.5 py-1 text-[11px] font-semibold ${statusStyles[status] || 'bg-slate-200 text-slate-700'}`}>
-                      {status || 'UNKNOWN'}
+                      {status?.replaceAll('_', ' ') || 'UNKNOWN'}
                     </span>
                   </div>
                   <p className="text-2xl font-bold text-slate-900">{formatPrice(listing.price)}</p>
@@ -162,7 +157,7 @@ export default function MarketplaceListingDetailsModal({
                       {listing.provider?.user?.email || 'Email unavailable'}
                     </p>
                   </div>
-                  <button
+                  {onViewProvider && <button
                     type="button"
                     onClick={() => onViewProvider(listing.provider?.id)}
                     disabled={!listing.provider?.id}
@@ -171,7 +166,7 @@ export default function MarketplaceListingDetailsModal({
                   >
                     <Store className="h-3.5 w-3.5" />
                     View Profile
-                  </button>
+                  </button>}
                 </div>
                 <div className="mt-3 flex flex-wrap gap-4 text-xs text-slate-500">
                   <span className="inline-flex items-center gap-1">
@@ -211,7 +206,15 @@ export default function MarketplaceListingDetailsModal({
                         <p className="font-semibold text-slate-800">
                           {report.reasonType} · {report.status}
                         </p>
-                        <p className="mt-1 text-slate-600">{report.description}</p>
+                        <p className="mt-1 text-slate-600">{report.description || 'No note provided'}</p>
+                        {['PENDING', 'UNDER_REVIEW'].includes(report.status) && (
+                          <div className="my-3 flex gap-3">
+                            <button disabled={busy} type="button" className="rounded-lg bg-red-600 px-3 py-2 text-white disabled:opacity-50"
+                              onClick={() => onDecision(report.id, 'approve')}>Approve report and block listing</button>
+                            <button disabled={busy} type="button" className="rounded-lg border px-3 py-2 disabled:opacity-50"
+                              onClick={() => onDecision(report.id, 'dismiss')}>Dismiss report</button>
+                          </div>
+                        )}
                         <p className="mt-1 text-slate-400">
                           Reported by {report.reporter?.email || 'user'} · {formatDate(report.createdAt)}
                         </p>

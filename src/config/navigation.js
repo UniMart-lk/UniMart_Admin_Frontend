@@ -44,7 +44,7 @@ export const ADMIN_NAV_ITEMS = [
   },
   { path: '/rental-listings', label: 'Rental Listings', icon: Car },
   { path: '/categories', label: 'Categories', icon: Tag },
-  { path: '/reports', label: 'Reports', icon: Flag, badge: 3 },
+  { path: '/reports', label: 'Reports', icon: Flag, badgeKey: 'openReports', hideHeaderSearch: true },
   { path: '/reviews', label: 'Reviews', icon: Star },
   { path: '/system-monitor', label: 'System Monitor', icon: Monitor },
 ];
