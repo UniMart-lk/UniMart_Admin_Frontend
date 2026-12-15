@@ -30,6 +30,16 @@ export async function updateAdminMarketplaceListingStatus(listingId, status, not
   return response.data;
 }
 
+export async function fetchMarketplaceReports(queue, page) {
+  const response = await api.get('/admin/marketplace-reports', { params: { queue, page } });
+  return response.data;
+}
+
+export async function reviewMarketplaceReport(listingId, reportId, decision) {
+  await api.patch(`/admin/marketplace-listings/${listingId}/reports/${reportId}`, { decision });
+  window.dispatchEvent(new Event('unimart-reports-updated'));
+}
+
 export async function bulkDeleteAdminMarketplaceListings(ids, note = '') {
   const response = await api.delete('/admin/marketplace-listings', {
     data: { ids, note },
