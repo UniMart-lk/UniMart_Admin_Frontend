@@ -107,8 +107,6 @@ export default function AdminLayout() {
 
       <div className="flex-1 min-w-0 flex flex-col">
         <TopHeader
-          hideActions={currentNav.path === '/categories'}
-          showClock={currentNav.path === '/'}
           title={headerTitle}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}

@@ -42,10 +42,10 @@ export const ADMIN_NAV_ITEMS = [
     hideHeaderSearch: true,
     icon: Archive,
   },
-  { path: '/rental-listings', label: 'Rental Listings', icon: Car },
+  { path: '/rental-listings', label: 'Rental Listings', hideHeaderSearch: true, icon: Car },
   { path: '/categories', label: 'Categories', headerTitle: 'Category Management', hideHeaderSearch: true, icon: Tag },
   { path: '/reports', label: 'Reports', icon: Flag, badgeKey: 'openReports', hideHeaderSearch: true },
   { path: '/reviews', label: 'Reviews', headerTitle: 'Review Management', hideHeaderSearch: true, icon: Star },
-  { path: '/system-monitor', label: 'System Monitor', icon: Monitor },
+  { path: '/system-monitor', label: 'System Monitor', hideHeaderSearch: true, icon: Monitor },
 ];
 
