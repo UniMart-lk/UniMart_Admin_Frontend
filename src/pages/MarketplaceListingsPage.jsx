@@ -20,6 +20,7 @@ import {
   bulkDeleteAdminMarketplaceListings,
   fetchAdminMarketplaceListingById,
   fetchAdminMarketplaceListings,
+  reviewMarketplaceReport,
   updateAdminMarketplaceListingStatus,
 } from '../services/marketplaceManagementService';
 
@@ -28,6 +29,8 @@ const LISTING_STATUSES = [
   { value: 'AVAILABLE', label: 'Available', countKey: 'available' },
   { value: 'SOLD', label: 'Sold', countKey: 'sold' },
   { value: 'DEACTIVATED', label: 'Deactivated', countKey: 'deactivated' },
+  { value: 'PENDING_REVIEW', label: 'Pending edits', countKey: 'pending' },
+  { value: 'OPEN_REPORTS', label: 'Open reports', countKey: 'openReports' },
   { value: 'REPORTED', label: 'Reported', countKey: 'reported' },
 ];
 const PAGE_LIMIT = 6;
@@ -36,23 +39,17 @@ const STATUS_STYLES = {
   AVAILABLE: 'bg-emerald-500 text-white',
   SOLD: 'bg-slate-400 text-white',
   DEACTIVATED: 'bg-slate-500 text-white',
+  PENDING_REVIEW: 'bg-amber-600 text-white',
   REPORTED: 'bg-red-500 text-white',
 };
 const STATUS_LABELS = {
   AVAILABLE: 'Available',
   SOLD: 'Sold',
   DEACTIVATED: 'Deactivated',
+  PENDING_REVIEW: 'Pending review',
   REPORTED: 'Reported',
 };
 
-function getListingStatus(listing) {
-  if (listing.reports?.some((report) =>
-    ['PENDING', 'UNDER_REVIEW'].includes(report.status)
-  )) {
-    return 'REPORTED';
-  }
-  return listing.status;
-}
 
 function getProductIcon(category = '') {
   const normalized = category.toLowerCase();
@@ -233,11 +230,19 @@ export default function MarketplaceListingsPage() {
     }
   };
 
-  const handleRemoveListing = (listingId) => {
-    setSelectedListingIds([Number(listingId)]);
-    setDeleteNote('');
-    setDeleteError('');
-    setDeleteDialogOpen(true);
+  const handleReportDecision = async (reportId, decision) => {
+    if (busyListingId) return;
+    setBusyListingId(detailListing.id);
+    try {
+      await reviewMarketplaceReport(detailListing.id, reportId, decision);
+      setDetailListing(null);
+      setFeedback(decision === 'approve' ? 'Report approved. Listing moved to Reported.' : 'Report dismissed.');
+      setRefreshAttempt((value) => value + 1);
+    } catch (error) {
+      setDetailError(extractApiError(error, 'Could not review this report.'));
+    } finally {
+      setBusyListingId(null);
+    }
   };
 
   const handleOpenDetails = async (listing) => {
@@ -461,7 +466,7 @@ export default function MarketplaceListingsPage() {
                   <td className="px-4 py-3.5 font-medium text-slate-800 whitespace-nowrap">{formatPrice(listing.price)}</td>
                   <td className="px-4 py-3.5">
                     {(() => {
-                      const status = getListingStatus(listing);
+                      const status = listing.status;
                       return (
                         <span className={`inline-flex rounded-md px-2.5 py-1 text-[11px] font-semibold leading-none ${STATUS_STYLES[status] || 'bg-slate-200 text-slate-700'}`}>
                           {STATUS_LABELS[status] || status || 'Unknown'}
@@ -476,17 +481,9 @@ export default function MarketplaceListingsPage() {
                         onClick={() => handleOpenDetails(listing)}
                         className="text-[13px] font-medium text-[#2563EB] hover:text-blue-700"
                       >
-                        View
+                        {listing.reports?.length ? 'Review reports' : 'View'}
                       </button>
-                      {getListingStatus(listing) === 'REPORTED' ? (
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveListing(listing.id)}
-                          className="min-w-[82px] h-8 rounded-lg border border-red-300 bg-white px-3 text-[12.5px] font-medium text-[#EF4444] transition-colors hover:bg-red-50"
-                        >
-                          Remove
-                        </button>
-                      ) : listing.status === 'AVAILABLE' ? (
+                      {listing.status === 'AVAILABLE' || listing.status === 'PENDING_REVIEW' ? (
                         <button
                           type="button"
                           onClick={() => {
@@ -496,9 +493,10 @@ export default function MarketplaceListingsPage() {
                           }}
                           className="min-w-[94px] h-8 rounded-lg border border-red-300 bg-white px-3 text-[12.5px] font-medium text-[#EF4444] transition-colors hover:bg-red-50"
                         >
-                          Deactivate
+                          {listing.status === 'PENDING_REVIEW' ? 'Reject edit' : 'Deactivate'}
                         </button>
-                      ) : listing.status === 'DEACTIVATED' ? (
+                      ) : null}
+                      {['DEACTIVATED', 'PENDING_REVIEW'].includes(listing.status) ? (
                         <button
                           type="button"
                           disabled={busyListingId === listing.id}
@@ -507,7 +505,7 @@ export default function MarketplaceListingsPage() {
                           }
                           className="min-w-[82px] h-8 rounded-lg border border-blue-400 bg-white px-3 text-[12.5px] font-medium text-[#2563EB] transition-colors hover:bg-blue-50 disabled:opacity-60"
                         >
-                          {busyListingId === listing.id ? 'Saving...' : 'Activate'}
+                          {busyListingId === listing.id ? 'Saving...' : listing.status === 'PENDING_REVIEW' ? 'Approve edit' : 'Activate'}
                         </button>
                       ) : null}
                     </div>
@@ -608,7 +606,7 @@ export default function MarketplaceListingsPage() {
           >
             <div className="border-b border-slate-100 px-5 py-4">
               <h2 id="deactivate-listing-title" className="font-bold text-slate-900">
-                Deactivate listing?
+                {statusDialogListing.status === 'PENDING_REVIEW' ? 'Reject changes and keep suspended?' : 'Deactivate listing?'}
               </h2>
               <p className="mt-1 text-sm text-slate-500">
                 The provider will be notified that “{statusDialogListing.title}” has been deactivated.
@@ -644,7 +642,7 @@ export default function MarketplaceListingsPage() {
                 className="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-3.5 py-2 text-xs font-semibold text-white disabled:opacity-60"
               >
                 {busyListingId === statusDialogListing.id && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                {busyListingId === statusDialogListing.id ? 'Deactivating...' : 'Deactivate Listing'}
+                {busyListingId === statusDialogListing.id ? 'Saving...' : statusDialogListing.status === 'PENDING_REVIEW' ? 'Reject changes' : 'Deactivate Listing'}
               </button>
             </div>
           </div>
@@ -653,6 +651,8 @@ export default function MarketplaceListingsPage() {
       {(detailLoading || detailError || detailListing) && (
         <MarketplaceListingDetailsModal
           listing={detailListing}
+          busy={Boolean(busyListingId)}
+          onDecision={handleReportDecision}
           loading={detailLoading}
           error={detailError}
           onViewProvider={handleViewProvider}
