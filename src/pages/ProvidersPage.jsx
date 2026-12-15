@@ -10,6 +10,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import Pagination from '../components/common/Pagination';
 import ProviderDetailsModal from '../components/providers/ProviderDetailsModal';
 import ConfirmActionModal from '../components/users/ConfirmActionModal';
@@ -265,6 +266,19 @@ export default function ProvidersPage() {
       setViewLoading(false);
     }
   };
+
+  const [params] = useSearchParams();
+  const linkedProvider = Number(params.get('id'));
+  useEffect(() => {
+    if (!Number.isSafeInteger(linkedProvider) || linkedProvider < 1) return;
+    let active = true;
+    fetchAdminProviderById(linkedProvider).then(provider => {
+      if (active) setViewProvider(provider);
+    }).catch(error => {
+      if (active) setErrorMessage(extractApiError(error, 'Could not open provider details.'));
+    });
+    return () => { active = false; };
+  }, [linkedProvider]);
 
   const handleBulkSuspend = async () => {
     if (selectedUserIds.length === 0) return;
