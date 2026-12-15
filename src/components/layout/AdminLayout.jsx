@@ -44,9 +44,9 @@ export default function AdminLayout() {
 
   const refreshBadgeCounts = useCallback(() => {
     api
-      .get('/admin/analytics/metrics')
+      .get('/admin/analytics/dashboard/badges')
       .then((res) => {
-        const pending = res.data?.data?.metrics?.pendingProviders;
+        const pending = res.data?.data?.pendingProviders;
         if (typeof pending === 'number') {
           setPendingVerifications(pending);
         }
@@ -96,7 +96,7 @@ export default function AdminLayout() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex text-slate-900">
+    <div className="h-dvh overflow-hidden bg-[#F8FAFC] flex text-slate-900">
       <Sidebar
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
@@ -108,6 +108,7 @@ export default function AdminLayout() {
       <div className="flex-1 min-w-0 flex flex-col">
         <TopHeader
           hideActions={currentNav.path === '/categories'}
+          showClock={currentNav.path === '/'}
           title={headerTitle}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
@@ -115,7 +116,7 @@ export default function AdminLayout() {
           showSearch={!currentNav.hideHeaderSearch}
         />
 
-        <main className="flex-1 p-4 sm:p-6">
+        <main key={location.pathname} className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6">
           <Outlet context={{ searchQuery, setSearchQuery }} />
         </main>
       </div>

@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 
 export const ADMIN_NAV_ITEMS = [
-  { path: '/', label: 'Dashboard', icon: LayoutGrid },
+  { path: '/', label: 'Dashboard', hideHeaderSearch: true, icon: LayoutGrid },
   {
     path: '/users',
     label: 'Users',
