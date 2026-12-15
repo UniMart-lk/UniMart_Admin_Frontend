@@ -1,6 +1,5 @@
 import {
   BookOpen,
-  Check,
   Loader2,
   Package,
   RefreshCw,
@@ -12,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { extractApiError } from '../services/authService';
+import { FilterPill, ManagementDialog, ManagementTable } from '../components/common/ManagementUI';
 import Pagination from '../components/common/Pagination';
 import MarketplaceListingDetailsModal from '../components/marketplace/MarketplaceListingDetailsModal';
 import ProviderDetailsModal from '../components/providers/ProviderDetailsModal';
@@ -303,28 +303,12 @@ export default function MarketplaceListingsPage() {
             </button>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            {LISTING_STATUSES.map((status) => {
-              const isActive = activeStatus === status.value;
-              return (
-                <button
-                  key={status.value || 'all'}
-                  type="button"
-                  aria-pressed={isActive}
-                  onClick={() => {
-                    setActiveStatus(status.value);
-                    setPage(1);
-                  }}
-                  className={`inline-flex h-8.5 items-center gap-1.5 rounded-full border px-3.5 text-[12.5px] font-medium transition-colors ${
-                    isActive
-                      ? 'border-[#2563EB] bg-[#2563EB] text-white'
-                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                  }`}
-                >
-                  {isActive && <Check className="h-3.5 w-3.5" strokeWidth={2.5} />}
-                  {status.label}
-                </button>
-              );
-            })}
+            {LISTING_STATUSES.map(status => (
+              <FilterPill key={status.value || 'all'} selected={activeStatus === status.value}
+                onClick={() => { setActiveStatus(status.value); setPage(1); }}>
+                {status.label}
+              </FilterPill>
+            ))}
           </div>
         </div>
 
@@ -408,11 +392,7 @@ export default function MarketplaceListingsPage() {
           {loadError}
         </p>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-          <div className="overflow-x-auto">
-          <table className="w-full min-w-[900px] border-collapse text-left">
-            <thead className="border-b border-slate-200/80 bg-[#F1F5F9] text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              <tr>
+        <ManagementTable headings={<>
                 <th className="w-11 pl-5 pr-3 py-3.5">
                   <input
                     type="checkbox"
@@ -429,9 +409,7 @@ export default function MarketplaceListingsPage() {
                 <th className="px-4 py-3.5">Price</th>
                 <th className="px-4 py-3.5">Status</th>
                 <th className="px-5 py-3.5 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 text-[13px]">
+        </>}>
               {listings.length ? listings.map((listing) => (
                 <tr key={listing.id} className="transition-colors hover:bg-slate-50/70">
                   <td className="pl-5 pr-3 py-3.5">
@@ -520,10 +498,7 @@ export default function MarketplaceListingsPage() {
                   </td>
                 </tr>
               )}
-            </tbody>
-          </table>
-          </div>
-        </div>
+        </ManagementTable>
       )}
       {!loading && !loadError && (
         <Pagination
@@ -599,22 +574,17 @@ export default function MarketplaceListingsPage() {
         </div>
       )}
       {statusDialogListing && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/45 p-4">
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="deactivate-listing-title"
-            className="w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl"
-          >
-            <div className="border-b border-slate-100 px-5 py-4">
-              <h2 id="deactivate-listing-title" className="font-bold text-slate-900">
-                {statusDialogListing.status === 'PENDING_REVIEW' ? 'Reject changes and keep suspended?' : 'Suspend listing?'}
-              </h2>
-              <p className="mt-1 text-sm text-slate-500">
-                The provider will be notified that “{statusDialogListing.title}” has been suspended.
-              </p>
-            </div>
-            <div className="p-5">
+        <ManagementDialog
+          title={statusDialogListing.status === 'PENDING_REVIEW' ? 'Reject changes and keep suspended?' : 'Suspend listing?'}
+          description={`The provider will be notified that “${statusDialogListing.title}” has been suspended.`}
+          warning
+          busy={busyListingId === statusDialogListing.id}
+          confirm={statusDialogListing.status === 'PENDING_REVIEW' ? 'Reject changes' : 'Suspend Listing'}
+          onClose={() => setStatusDialogListing(null)}
+          onSubmit={handleDeactivateListing}
+          error={errorMessage}
+        >
+          <div>
               <label htmlFor="listing-suspension-note" className="block text-xs font-semibold text-slate-700">
                 Note for provider <span className="font-normal text-slate-400">(optional)</span>
               </label>
@@ -627,28 +597,8 @@ export default function MarketplaceListingsPage() {
                 placeholder="Explain why this listing is being suspended..."
                 className="mt-2 w-full resize-y rounded-lg border border-slate-200 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none"
               />
-            </div>
-            <div className="flex justify-end gap-2 border-t border-slate-100 bg-slate-50 px-5 py-3">
-              <button
-                type="button"
-                disabled={busyListingId === statusDialogListing.id}
-                onClick={() => setStatusDialogListing(null)}
-                className="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 disabled:opacity-60"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                disabled={busyListingId === statusDialogListing.id}
-                onClick={handleDeactivateListing}
-                className="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-3.5 py-2 text-xs font-semibold text-white disabled:opacity-60"
-              >
-                {busyListingId === statusDialogListing.id && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                {busyListingId === statusDialogListing.id ? 'Saving...' : statusDialogListing.status === 'PENDING_REVIEW' ? 'Reject changes' : 'Suspend Listing'}
-              </button>
-            </div>
           </div>
-        </div>
+        </ManagementDialog>
       )}
       {(detailLoading || detailError || detailListing) && (
         <MarketplaceListingDetailsModal
