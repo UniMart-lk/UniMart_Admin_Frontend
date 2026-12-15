@@ -11,6 +11,7 @@ export default function TopHeader({
   onOpenSidebar,
   notificationCount = 5,
   showSearch = true,
+  actionRef,
 }) {
   return (
     <header className="h-16 bg-white border-b border-slate-200/90 px-4 sm:px-6 flex items-center justify-between gap-4 shrink-0">
@@ -29,6 +30,7 @@ export default function TopHeader({
         </h1>
       </div>
 
+      {actionRef ? <div ref={actionRef} className="shrink-0" /> : (
       <div className="flex items-center gap-3 sm:gap-4">
         {/* Search Input with Filter Icon */}
         {showSearch && (
@@ -70,6 +72,7 @@ export default function TopHeader({
         {/* Admin Profile Avatar */}
         <AdminAvatar sizeClass="w-8 h-8" />
       </div>
+      )}
     </header>
   );
 }

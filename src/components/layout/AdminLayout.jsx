@@ -10,6 +10,7 @@ import TopHeader from './TopHeader';
  * Responsive shell wrapping all UniMart Admin views.
  */
 export default function AdminLayout() {
+  const [headerActions, setHeaderActions] = useState(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [openReports, setOpenReports] = useState(0);
@@ -107,6 +108,7 @@ export default function AdminLayout() {
 
       <div className="flex-1 min-w-0 flex flex-col">
         <TopHeader
+          actionRef={currentNav.path === '/categories' ? setHeaderActions : undefined}
           title={headerTitle}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
@@ -115,7 +117,7 @@ export default function AdminLayout() {
         />
 
         <main className="flex-1 p-4 sm:p-6">
-          <Outlet context={{ searchQuery, setSearchQuery }} />
+          <Outlet context={{ searchQuery, setSearchQuery, headerActions }} />
         </main>
       </div>
     </div>

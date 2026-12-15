@@ -43,7 +43,7 @@ export const ADMIN_NAV_ITEMS = [
     icon: Archive,
   },
   { path: '/rental-listings', label: 'Rental Listings', icon: Car },
-  { path: '/categories', label: 'Categories', icon: Tag },
+  { path: '/categories', label: 'Categories', headerTitle: 'Category Management', hideHeaderSearch: true, icon: Tag },
   { path: '/reports', label: 'Reports', icon: Flag, badgeKey: 'openReports', hideHeaderSearch: true },
   { path: '/reviews', label: 'Reviews', icon: Star },
   { path: '/system-monitor', label: 'System Monitor', icon: Monitor },
