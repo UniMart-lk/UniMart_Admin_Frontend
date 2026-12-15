@@ -51,12 +51,12 @@ export default function Sidebar({
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-[240px] bg-white border-r border-slate-200/90 flex flex-col transition-transform duration-200 ease-out lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 h-dvh w-[240px] shrink-0 bg-white border-r border-slate-200/90 flex flex-col transition-transform duration-200 ease-out lg:static lg:translate-x-0 ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         {/* Brand Header */}
-        <div className="h-16 px-5 flex items-center justify-between">
+        <div className="h-16 shrink-0 px-5 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-[#2563EB] flex items-center justify-center text-white shadow-xs">
               <GraduationCap className="w-4.5 h-4.5" strokeWidth={2.2} />
@@ -77,7 +77,7 @@ export default function Sidebar({
         </div>
 
         {/* Navigation Links */}
-        <nav className="flex-1 px-3 py-3 space-y-1 overflow-y-auto">
+        <nav className="min-h-0 flex-1 px-3 py-3 space-y-1 overflow-y-auto overscroll-contain">
           {ADMIN_NAV_ITEMS.map(({ path, label, icon: Icon, badge, badgeKey }) => {
             const displayBadge =
               badgeKey && typeof badgeCounts[badgeKey] === 'number'
@@ -123,7 +123,7 @@ export default function Sidebar({
         </nav>
 
         {/* Bottom Super Admin Profile */}
-        <div className="border-t border-slate-100 px-4 py-3.5 flex items-center justify-between">
+        <div className="mt-auto shrink-0 border-t border-slate-100 px-4 py-3.5 flex items-center justify-between">
           <div className="flex items-center gap-2.5 min-w-0">
             <AdminAvatar sizeClass="w-8 h-8" />
             <span className="text-[13.5px] font-medium text-slate-800 truncate">

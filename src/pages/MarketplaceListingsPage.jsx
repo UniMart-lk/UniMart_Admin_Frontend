@@ -12,6 +12,7 @@ import {
 import { useEffect, useState } from 'react';
 import { extractApiError } from '../services/authService';
 import { FilterPill, ManagementDialog, ManagementTable } from '../components/common/ManagementUI';
+import { useSearchParams } from 'react-router-dom';
 import Pagination from '../components/common/Pagination';
 import MarketplaceListingDetailsModal from '../components/marketplace/MarketplaceListingDetailsModal';
 import ProviderDetailsModal from '../components/providers/ProviderDetailsModal';
@@ -73,9 +74,11 @@ function formatPrice(value) {
 }
 
 export default function MarketplaceListingsPage() {
-  const [activeStatus, setActiveStatus] = useState('');
-  const [searchInput, setSearchInput] = useState('');
-  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [params] = useSearchParams();
+  const [activeStatus, setActiveStatus] = useState(() =>
+    LISTING_STATUSES.find(item => item.value === params.get('status'))?.value || '');
+  const [searchInput, setSearchInput] = useState(() => params.get('id') ? '#' + params.get('id') : '');
+  const [debouncedSearch, setDebouncedSearch] = useState(searchInput);
   const [category, setCategory] = useState('');
   const [sort, setSort] = useState('recent');
   const [listings, setListings] = useState([]);

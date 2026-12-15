@@ -1,4 +1,5 @@
 import { Bell, Menu, Search, SlidersHorizontal } from 'lucide-react';
+import DashboardClock from '../dashboard/DashboardClock';
 import { AdminAvatar } from './Sidebar';
 
 /**
@@ -11,7 +12,8 @@ export default function TopHeader({
   onOpenSidebar,
   notificationCount = 5,
   showSearch = true,
-  actionRef,
+  hideActions = false,
+  showClock = false,
 }) {
   return (
     <header className="h-16 bg-white border-b border-slate-200/90 px-4 sm:px-6 flex items-center justify-between gap-4 shrink-0">
@@ -30,8 +32,8 @@ export default function TopHeader({
         </h1>
       </div>
 
-      {actionRef ? <div ref={actionRef} className="shrink-0" /> : (
-      <div className="flex items-center gap-3 sm:gap-4">
+      {!hideActions && (
+      <div className="flex shrink-0 items-center gap-3 sm:gap-4">
         {/* Search Input with Filter Icon */}
         {showSearch && (
           <div className="relative hidden sm:flex items-center w-64 md:w-72">
@@ -54,6 +56,8 @@ export default function TopHeader({
             </button>
           </div>
         )}
+
+        {showClock && <DashboardClock />}
 
         {/* Notifications Bell */}
         <button

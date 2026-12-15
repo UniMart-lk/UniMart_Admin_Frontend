@@ -1,6 +1,4 @@
 import { useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { useOutletContext } from 'react-router-dom';
 import { Bike, BookOpen, Car, GraduationCap, Package, PencilRuler, Plus, Shirt, Smartphone, Sofa, Tag, Tent } from 'lucide-react';
 import { FilterPill, ManagementDialog, ManagementTable } from '../components/common/ManagementUI';
 import Pagination from '../components/common/Pagination';
@@ -9,7 +7,7 @@ import { extractApiError } from '../services/authService';
 
 const PAGE_LIMIT = 6;
 const tabs = { MARKETPLACE: 'Marketplace', RENTAL: 'Rental' };
-const primary = 'inline-flex items-center justify-center gap-2 rounded-md bg-blue-600 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50';
+const primary = 'ml-auto inline-flex h-8.5 shrink-0 items-center justify-center gap-2 rounded-md bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50';
 const input = 'mt-2 w-full resize-y rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal focus:border-blue-500 focus:outline-none';
 const icons = [
   [/electron|phone|computer/i, Smartphone], [/book/i, BookOpen], [/furniture/i, Sofa],
@@ -103,7 +101,6 @@ function CategoryDialog({ type, category, toggle, categories, onClose, onSaved }
 }
 
 export default function CategoriesPage() {
-  const { headerActions } = useOutletContext();
   const [page, setPage] = useState(1);
   const [type, setType] = useState('MARKETPLACE');
   const [categories, setCategories] = useState(null);
@@ -135,16 +132,16 @@ export default function CategoriesPage() {
   const rows = categories?.filter(c => c.type === type);
   return (
     <section className="space-y-4">
-      {headerActions && createPortal(
-        <button className={primary} disabled={!categories} onClick={() => setModal({})} aria-label="Add Category">
-          <Plus size={18} strokeWidth={3} /><span className="hidden sm:inline">Add Category</span>
-        </button>, headerActions)}
       <div className="flex flex-wrap items-center gap-2">
         {Object.entries(tabs).map(([key, label]) => (
           <FilterPill key={key} selected={type === key} onClick={() => { setType(key); setPage(1); }}>
             {label} Categories
           </FilterPill>
         ))}
+        <button type="button" className={primary} disabled={!categories} onClick={() => setModal({})} aria-label="Add Category">
+          <Plus size={16} strokeWidth={3} />
+          <span className="hidden sm:inline">Add Category</span>
+        </button>
       </div>
       {error ? <p role="alert" className="text-sm text-red-600">{error}
         <button className="ml-3 underline" onClick={() => { setError(''); setAttempt(n => n + 1); }}>Retry</button>

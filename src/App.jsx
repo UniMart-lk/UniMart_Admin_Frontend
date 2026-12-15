@@ -6,6 +6,7 @@ import { useAuth } from './context/useAuth';
 import DashboardPage from './pages/DashboardPage';
 import LoginPage from './pages/LoginPage';
 import MarketplaceListingsPage from './pages/MarketplaceListingsPage';
+import ReviewsPage from './pages/ReviewsPage';
 import ReportsPage from './pages/ReportsPage';
 import CategoriesPage from './pages/CategoriesPage';
 import PlaceholderPage from './pages/PlaceholderPage';
@@ -88,7 +89,7 @@ function App() {
             />
             <Route
               path="reviews"
-              element={<PlaceholderPage title="Reviews" />}
+              element={<ReviewsPage />}
             />
             <Route
               path="system-monitor"
