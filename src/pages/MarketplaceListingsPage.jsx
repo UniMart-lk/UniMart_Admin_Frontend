@@ -28,7 +28,7 @@ const LISTING_STATUSES = [
   { value: '', label: 'All', countKey: 'all' },
   { value: 'AVAILABLE', label: 'Available', countKey: 'available' },
   { value: 'SOLD', label: 'Sold', countKey: 'sold' },
-  { value: 'DEACTIVATED', label: 'Deactivated', countKey: 'deactivated' },
+  { value: 'DEACTIVATED', label: 'Suspended', countKey: 'deactivated' },
   { value: 'PENDING_REVIEW', label: 'Pending edits', countKey: 'pending' },
   { value: 'OPEN_REPORTS', label: 'Open reports', countKey: 'openReports' },
   { value: 'REPORTED', label: 'Reported', countKey: 'reported' },
@@ -45,7 +45,7 @@ const STATUS_STYLES = {
 const STATUS_LABELS = {
   AVAILABLE: 'Available',
   SOLD: 'Sold',
-  DEACTIVATED: 'Deactivated',
+  DEACTIVATED: 'Suspended',
   PENDING_REVIEW: 'Pending review',
   REPORTED: 'Reported',
 };
@@ -203,7 +203,7 @@ export default function MarketplaceListingsPage() {
     try {
       await updateAdminMarketplaceListingStatus(listing.id, status, note);
       setFeedback(
-        `"${listing.title}" ${status === 'DEACTIVATED' ? 'deactivated' : 'activated'} successfully. The provider was notified.`
+        `"${listing.title}" ${status === 'DEACTIVATED' ? 'suspended' : 'activated'} successfully. The provider was notified.`
       );
       setRefreshAttempt((current) => current + 1);
       return true;
@@ -493,7 +493,7 @@ export default function MarketplaceListingsPage() {
                           }}
                           className="min-w-[94px] h-8 rounded-lg border border-red-300 bg-white px-3 text-[12.5px] font-medium text-[#EF4444] transition-colors hover:bg-red-50"
                         >
-                          {listing.status === 'PENDING_REVIEW' ? 'Reject edit' : 'Deactivate'}
+                          {listing.status === 'PENDING_REVIEW' ? 'Reject edit' : 'Suspend'}
                         </button>
                       ) : null}
                       {['DEACTIVATED', 'PENDING_REVIEW'].includes(listing.status) ? (
@@ -606,10 +606,10 @@ export default function MarketplaceListingsPage() {
           >
             <div className="border-b border-slate-100 px-5 py-4">
               <h2 id="deactivate-listing-title" className="font-bold text-slate-900">
-                {statusDialogListing.status === 'PENDING_REVIEW' ? 'Reject changes and keep suspended?' : 'Deactivate listing?'}
+                {statusDialogListing.status === 'PENDING_REVIEW' ? 'Reject changes and keep suspended?' : 'Suspend listing?'}
               </h2>
               <p className="mt-1 text-sm text-slate-500">
-                The provider will be notified that “{statusDialogListing.title}” has been deactivated.
+                The provider will be notified that “{statusDialogListing.title}” has been suspended.
               </p>
             </div>
             <div className="p-5">
@@ -622,7 +622,7 @@ export default function MarketplaceListingsPage() {
                 onChange={(event) => setStatusNote(event.target.value)}
                 maxLength={1000}
                 rows={4}
-                placeholder="Explain why this listing is being deactivated..."
+                placeholder="Explain why this listing is being suspended..."
                 className="mt-2 w-full resize-y rounded-lg border border-slate-200 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none"
               />
             </div>
@@ -642,7 +642,7 @@ export default function MarketplaceListingsPage() {
                 className="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-3.5 py-2 text-xs font-semibold text-white disabled:opacity-60"
               >
                 {busyListingId === statusDialogListing.id && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                {busyListingId === statusDialogListing.id ? 'Saving...' : statusDialogListing.status === 'PENDING_REVIEW' ? 'Reject changes' : 'Deactivate Listing'}
+                {busyListingId === statusDialogListing.id ? 'Saving...' : statusDialogListing.status === 'PENDING_REVIEW' ? 'Reject changes' : 'Suspend Listing'}
               </button>
             </div>
           </div>
