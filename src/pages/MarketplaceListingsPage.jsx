@@ -282,14 +282,14 @@ export default function MarketplaceListingsPage() {
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="relative flex w-48 items-center sm:w-56">
+          <div className="relative flex w-56 items-center sm:w-64">
             <Search className="pointer-events-none absolute left-3 h-4 w-4 text-slate-400" />
             <input
               type="text"
               value={searchInput}
               onChange={(event) => setSearchInput(event.target.value)}
-              placeholder="Search..."
-              aria-label="Search marketplace listings"
+              placeholder="Product name or ID"
+              aria-label="Search by product name or ID"
               className="h-9 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-8 text-[13px] text-slate-700 placeholder:text-slate-400 focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-blue-500/15"
             />
             <button
@@ -422,6 +422,7 @@ export default function MarketplaceListingsPage() {
                     className="h-4 w-4 cursor-pointer rounded border-slate-300 accent-[#2563EB]"
                   />
                 </th>
+                <th className="whitespace-nowrap px-4 py-3.5">Product ID</th>
                 <th className="px-4 py-3.5">Listing</th>
                 <th className="px-4 py-3.5">Provider</th>
                 <th className="px-4 py-3.5">Category</th>
@@ -442,6 +443,7 @@ export default function MarketplaceListingsPage() {
                       className="h-4 w-4 cursor-pointer rounded border-slate-300 accent-[#2563EB]"
                     />
                   </td>
+                  <td className="px-4 py-3.5 tabular-nums text-slate-600">#{listing.id}</td>
                   <td className="px-4 py-3.5 font-medium text-slate-900 whitespace-nowrap">
                     <div className="flex items-center gap-3">
                       {listing.images?.[0]?.imageUrl ? (
@@ -513,7 +515,7 @@ export default function MarketplaceListingsPage() {
                 </tr>
               )) : (
                 <tr>
-                  <td colSpan={7} className="px-6 py-12 text-center text-slate-400">
+                  <td colSpan={8} className="px-6 py-12 text-center text-slate-400">
                     No matching marketplace listings found.
                   </td>
                 </tr>
