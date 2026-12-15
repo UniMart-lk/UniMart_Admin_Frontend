@@ -7,6 +7,7 @@ import DashboardPage from './pages/DashboardPage';
 import LoginPage from './pages/LoginPage';
 import MarketplaceListingsPage from './pages/MarketplaceListingsPage';
 import ReportsPage from './pages/ReportsPage';
+import CategoriesPage from './pages/CategoriesPage';
 import PlaceholderPage from './pages/PlaceholderPage';
 import ProvidersPage from './pages/ProvidersPage';
 import UsersPage from './pages/UsersPage';
@@ -79,7 +80,7 @@ function App() {
             />
             <Route
               path="categories"
-              element={<PlaceholderPage title="Categories" />}
+              element={<CategoriesPage />}
             />
             <Route
               path="reports"
