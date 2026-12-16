@@ -113,7 +113,7 @@ export default function MarketplaceListingDetailsModal({
                       <h3 className="mt-1 text-xl font-bold text-slate-900">{listing.title}</h3>
                     </div>
                     <span className={`shrink-0 rounded-md px-2.5 py-1 text-[11px] font-semibold ${statusStyles[status] || 'bg-slate-200 text-slate-700'}`}>
-                      {status?.replaceAll('_', ' ') || 'UNKNOWN'}
+                      {status === 'DEACTIVATED' ? 'SUSPENDED' : status?.replaceAll('_', ' ') || 'UNKNOWN'}
                     </span>
                   </div>
                   <p className="text-2xl font-bold text-slate-900">{formatPrice(listing.price)}</p>

@@ -70,7 +70,7 @@ export default function VerificationsPage() {
 
   const [searchInput, setSearchInput] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
-  const [activeTab, setActiveTab] = useState('all');
+  const [activeTab, setActiveTab] = useState(() => new URLSearchParams(location.search).get('status') === 'pending' ? 'pending' : 'all');
   const [typeFilter, setTypeFilter] = useState('');
   const [sortOrder, setSortOrder] = useState('recent');
   const [page, setPage] = useState(1);

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { FilterPill, ManagementTable } from '../components/common/ManagementUI';
 import Pagination from '../components/common/Pagination';
 import MarketplaceListingDetailsModal from '../components/marketplace/MarketplaceListingDetailsModal';
 import { extractApiError } from '../services/authService';
@@ -8,7 +9,69 @@ import {
   reviewMarketplaceReport,
 } from '../services/marketplaceManagementService';
 
+const queues = { open: 'Open', approved: 'Approved', dismissed: 'Dismissed' };
+
+const reportTypes = { marketplace: 'Marketplace Reports', rental: 'Rental Reports' };
+
+function ReportHeader({ type, onTypeChange, queue, onChange }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div role="group" aria-label="Report type" className="flex flex-wrap items-center gap-2">
+        {Object.entries(reportTypes).map(([key, label]) => (
+          <FilterPill key={key} selected={type === key} onClick={() => onTypeChange(key)}>
+            {label}
+          </FilterPill>
+        ))}
+      </div>
+      <div role="group" aria-label="Report status" className="flex flex-wrap items-center gap-2">
+        {Object.entries(queues).map(([key, label]) => (
+          <FilterPill key={key} selected={queue === key} onClick={() => onChange(key)}>
+            {label}
+          </FilterPill>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ReportTable({ subject, children }) {
+  return (
+    <ManagementTable headings={<>
+      {['Report ID', subject, 'Reason and note', 'Reported by', 'Submitted'].map(label => (
+        <th key={label} className="whitespace-nowrap px-4 py-3.5">{label}</th>
+      ))}
+      <th className="px-5 py-3.5 text-right">Actions</th>
+    </>}>
+      {children}
+    </ManagementTable>
+  );
+}
+
+function RentalReports({ onTypeChange }) {
+  const [queue, setQueue] = useState('open');
+
+  return (
+    <section className="space-y-4" aria-label="Rental reports">
+      <ReportHeader type="rental" onTypeChange={onTypeChange} queue={queue} onChange={setQueue} />
+      <ReportTable subject="Rental listing">
+        <tr>
+          <td colSpan={6} className="px-6 py-12 text-center text-slate-500" aria-live="polite">
+            {queues[queue]} rental reports will appear here once reporting is connected.
+          </td>
+        </tr>
+      </ReportTable>
+    </section>
+  );
+}
+
 export default function ReportsPage() {
+  const [type, setType] = useState('marketplace');
+  return type === 'marketplace'
+    ? <MarketplaceReports onTypeChange={setType} />
+    : <RentalReports onTypeChange={setType} />;
+}
+
+function MarketplaceReports({ onTypeChange }) {
   const [queue, setQueue] = useState('open');
   const [page, setPage] = useState(1);
   const [result, setResult] = useState(null);
@@ -71,62 +134,44 @@ export default function ReportsPage() {
   }
 
   return (
-    <section className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-semibold text-slate-900">Marketplace reports</h2>
-        <div className="flex gap-1 rounded-lg bg-slate-100 p-1">
-          {['open', 'approved', 'dismissed'].map(key => (
-            <button key={key} type="button" aria-pressed={queue === key}
-              className={`rounded-md px-3 py-2 text-sm font-medium capitalize ${queue === key ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-600'}`}
-              onClick={() => {
-                setQueue(key);
-                setPage(1);
-                setResult(null);
-                setFeedback('');
-                setRevision(value => value + 1);
-              }}>
-              {key}
-            </button>
-          ))}
-        </div>
-      </div>
+    <section className="space-y-4" aria-label="Marketplace reports">
+      <ReportHeader type="marketplace" onTypeChange={onTypeChange} queue={queue} onChange={key => {
+        setQueue(key);
+        setPage(1);
+        setResult(null);
+        setFeedback('');
+        setRevision(value => value + 1);
+      }} />
       {feedback && <p role="status" className="text-sm text-emerald-700">{feedback}</p>}
       {error && <p role="alert" className="text-sm text-red-600">{error}
         <button className="ml-3 underline" onClick={() => setRevision(value => value + 1)}>Retry</button>
       </p>}
       {!result && !error && <p role="status">Loading reports…</p>}
       {result && <>
-        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-          <table className="w-full text-left text-sm text-slate-600">
-            <thead className="bg-slate-50 text-xs uppercase">
-              <tr>{['Product', 'Reason and note', 'Reported by', 'Submitted', 'Action'].map(label =>
-                <th key={label} className="p-4">{label}</th>)}</tr>
-            </thead>
-            <tbody>
-              {result.reports.map(report => (
-                <tr key={report.id} className="border-t border-slate-100">
-                  <td className="p-4">
-                    <p className="font-medium text-slate-900">{report.product?.title || 'Deleted product'}</p>
-                    <p className="mt-1 text-xs">{report.product?.provider.displayName}</p>
-                  </td>
-                  <td className="max-w-xs p-4">
-                    <p className="font-medium capitalize text-slate-900">{report.reasonType.toLowerCase()}</p>
-                    <p className="mt-1 whitespace-pre-wrap break-words">{report.description || 'No note provided'}</p>
-                  </td>
-                  <td className="p-4">{report.reporter.email}</td>
-                  <td className="p-4">{new Date(report.createdAt).toLocaleString()}</td>
-                  <td className="p-4">
-                    {report.product ? <button type="button" disabled={busy} onClick={() => inspect(report)}
-                      className="rounded-lg border border-blue-200 px-3 py-2 font-medium text-blue-600 hover:bg-blue-50 disabled:opacity-50">
-                      {queue === 'open' ? 'Review' : 'View'}
-                    </button> : 'Unavailable'}
-                  </td>
-                </tr>
-              ))}
-              {!result.total && <tr><td colSpan={5} className="p-8 text-center">No {queue} marketplace reports.</td></tr>}
-            </tbody>
-          </table>
-        </div>
+        <ReportTable subject="Product">
+          {result.reports.map(report => (
+            <tr key={report.id} className="transition-colors hover:bg-slate-50/70">
+              <td className="whitespace-nowrap px-4 py-3.5 tabular-nums text-slate-600">#{report.id}</td>
+              <td className="px-4 py-3.5">
+                <p className="font-medium text-slate-900">{report.product?.title || 'Deleted product'}</p>
+                <p className="mt-1 text-xs text-slate-500">{report.product?.provider.displayName}</p>
+              </td>
+              <td className="max-w-xs px-4 py-3.5">
+                <p className="font-medium capitalize text-slate-900">{report.reasonType.toLowerCase()}</p>
+                <p className="mt-1 whitespace-pre-wrap break-words text-slate-500">{report.description || 'No note provided'}</p>
+              </td>
+              <td className="px-4 py-3.5">{report.reporter.email}</td>
+              <td className="px-4 py-3.5">{new Date(report.createdAt).toLocaleString()}</td>
+              <td className="whitespace-nowrap px-5 py-3.5 text-right">
+                {report.product ? <button type="button" disabled={busy} onClick={() => inspect(report)}
+                  className="text-[13px] font-medium text-[#2563EB] hover:text-blue-700 disabled:opacity-50">
+                  {queue === 'open' ? 'Review' : 'View'}
+                </button> : 'Unavailable'}
+              </td>
+            </tr>
+          ))}
+          {!result.total && <tr><td colSpan={6} className="px-6 py-12 text-center text-slate-500">No {queue} marketplace reports.</td></tr>}
+        </ReportTable>
         <Pagination page={result.page} totalPages={result.totalPages} total={result.total}
           limit={result.limit} onPageChange={setPage} />
       </>}
