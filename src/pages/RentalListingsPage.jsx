@@ -361,7 +361,7 @@ export default function RentalListingsPage() {
   );
 
   return (
-    <section className="space-y-4 max-w-[1400px]">
+    <section className="space-y-4 max-w-350">
       {/* Row 1: Search & Dropdown Filters */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="relative flex w-full items-center sm:w-80">
@@ -393,7 +393,7 @@ export default function RentalListingsPage() {
               setPage(1);
             }}
             aria-label="Filter by category"
-            className="h-9.5 min-w-[155px] cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 focus:border-[#2563EB] focus:outline-none"
+            className="h-9.5 min-w-38.75 cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 focus:border-[#2563EB] focus:outline-none"
           >
             <option value="">All Categories</option>
             {categories.map((item) => (
@@ -410,7 +410,7 @@ export default function RentalListingsPage() {
               setPage(1);
             }}
             aria-label="Filter by availability"
-            className="h-9.5 min-w-[150px] cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 focus:border-[#2563EB] focus:outline-none"
+            className="h-9.5 min-w-37.5 cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 focus:border-[#2563EB] focus:outline-none"
           >
             <option value="">All Availability</option>
             <option value="AVAILABLE">Available (1+ units)</option>
@@ -426,7 +426,7 @@ export default function RentalListingsPage() {
               setPage(1);
             }}
             aria-label="Sort rental listings"
-            className="h-9.5 min-w-[140px] cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 focus:border-[#2563EB] focus:outline-none"
+            className="h-9.5 min-w-35 cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 focus:border-[#2563EB] focus:outline-none"
           >
             <option value="recent">Newest First</option>
             <option value="oldest">Oldest First</option>
@@ -543,7 +543,7 @@ export default function RentalListingsPage() {
       ) : (
         <div className="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[1040px] border-collapse text-left">
+            <table className="w-full min-w-260 border-collapse text-left">
               <thead className="border-b border-slate-200/80 bg-[#F1F5F9] text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                 <tr>
                   <th className="w-11 py-3.5 pl-5 pr-3">
@@ -614,18 +614,18 @@ export default function RentalListingsPage() {
                                 <Icon className="h-5 w-5" />
                               </span>
                             )}
-                            <span className="line-clamp-2 max-w-[200px]">{listing.title}</span>
+                            <span className="line-clamp-2 max-w-50">{listing.title}</span>
                           </div>
                         </td>
 
                         <td className="px-4 py-3.5 text-slate-700">
-                          <span className="line-clamp-2 max-w-[155px]">
+                          <span className="line-clamp-2 max-w-38.75">
                             {getProviderName(listing.provider)}
                           </span>
                         </td>
 
                         <td className="px-4 py-3.5 text-slate-500">
-                          <span className="line-clamp-2 max-w-[150px]">
+                          <span className="line-clamp-2 max-w-37.5">
                             {listing.category?.name || 'Uncategorized'}
                           </span>
                         </td>
@@ -694,7 +694,7 @@ export default function RentalListingsPage() {
                                   setErrorMessage('');
                                   setStatusDialog({ listing, mode: 'SUSPEND' });
                                 }}
-                                className="h-8 min-w-[84px] cursor-pointer rounded-lg border border-red-300 bg-white px-3 text-[12.5px] font-medium text-[#EF4444] transition-colors hover:bg-red-50 disabled:opacity-60"
+                                className="h-8 min-w-21 cursor-pointer rounded-lg border border-red-300 bg-white px-3 text-[12.5px] font-medium text-[#EF4444] transition-colors hover:bg-red-50 disabled:opacity-60"
                               >
                                 Suspend
                               </button>
@@ -707,7 +707,7 @@ export default function RentalListingsPage() {
                                 onClick={() =>
                                   handleListingStatusChange(listing, 'ACTIVE', '', 'activated')
                                 }
-                                className="h-8 min-w-[84px] cursor-pointer rounded-lg border border-blue-400 bg-white px-3 text-[12.5px] font-medium text-[#2563EB] transition-colors hover:bg-blue-50 disabled:opacity-60"
+                                className="h-8 min-w-21 cursor-pointer rounded-lg border border-blue-400 bg-white px-3 text-[12.5px] font-medium text-[#2563EB] transition-colors hover:bg-blue-50 disabled:opacity-60"
                               >
                                 {isBusy ? 'Saving...' : 'Activate'}
                               </button>
@@ -721,7 +721,7 @@ export default function RentalListingsPage() {
                                   onClick={() =>
                                     handleListingStatusChange(listing, 'ACTIVE', '', 'approved')
                                   }
-                                  className="h-8 min-w-[82px] cursor-pointer rounded-lg border border-blue-400 bg-white px-3 text-[12.5px] font-medium text-[#2563EB] transition-colors hover:bg-blue-50 disabled:opacity-60"
+                                  className="h-8 min-w-20.5 cursor-pointer rounded-lg border border-blue-400 bg-white px-3 text-[12.5px] font-medium text-[#2563EB] transition-colors hover:bg-blue-50 disabled:opacity-60"
                                 >
                                   {isBusy ? 'Saving...' : 'Approve'}
                                 </button>
@@ -733,7 +733,7 @@ export default function RentalListingsPage() {
                                     setErrorMessage('');
                                     setStatusDialog({ listing, mode: 'REJECT' });
                                   }}
-                                  className="h-8 min-w-[74px] cursor-pointer rounded-lg border border-red-300 bg-white px-3 text-[12.5px] font-medium text-[#EF4444] transition-colors hover:bg-red-50 disabled:opacity-60"
+                                  className="h-8 min-w-18.5 cursor-pointer rounded-lg border border-red-300 bg-white px-3 text-[12.5px] font-medium text-[#EF4444] transition-colors hover:bg-red-50 disabled:opacity-60"
                                 >
                                   Reject
                                 </button>
@@ -780,7 +780,7 @@ export default function RentalListingsPage() {
 
       {/* Bulk Delete Dialog */}
       {deleteDialogOpen && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/45 p-4">
+        <div className="fixed inset-0 z-60 flex items-center justify-center bg-slate-900/45 p-4">
           <div
             role="dialog"
             aria-modal="true"
@@ -846,7 +846,7 @@ export default function RentalListingsPage() {
 
       {/* Suspend / Reject Dialog */}
       {statusDialog && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/45 p-4">
+        <div className="fixed inset-0 z-60 flex items-center justify-center bg-slate-900/45 p-4">
           <div
             role="dialog"
             aria-modal="true"
