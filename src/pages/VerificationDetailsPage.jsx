@@ -15,6 +15,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { extractApiError } from '../services/authService';
 import {
   fetchAdminProviderById,
+  getVerificationDocumentUrl,
   verifyAdminProvider,
 } from '../services/providerManagementService';
 import { formatJoinedDate } from '../utils/tableHelpers';
@@ -46,7 +47,8 @@ export default function VerificationDetailsPage() {
     noDuplicateAccount: true,
     noViolations: true,
   });
-  const [previewDocOpen, setPreviewDocOpen] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState('');
+  const [openingDocument, setOpeningDocument] = useState(false);
 
   const hydrateFromProvider = useCallback((data) => {
     setProvider(data);
@@ -244,12 +246,39 @@ export default function VerificationDetailsPage() {
     },
   ];
 
-  const handleDownloadDocument = () => {
+  const openDocument = async (download = false) => {
+    if (!docUrl || openingDocument) return;
+    if (!docUrl.startsWith('user-verification-documents/')) {
+      if (download) downloadLegacyReference();
+      else setPreviewUrl(docUrl);
+      return;
+    }
+    setOpeningDocument(true);
+    setErrorMessage('');
+    try {
+      const url = await getVerificationDocumentUrl(provider.id, download);
+      if (download) {
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.referrerPolicy = 'no-referrer';
+        anchor.click();
+      } else {
+        setPreviewUrl(url);
+      }
+    } catch (error) {
+      setErrorMessage(extractApiError(error, 'Could not open document. Please try again.'));
+    } finally {
+      setOpeningDocument(false);
+    }
+  };
+
+  const downloadLegacyReference = () => {
     if (!docUrl) return;
     if (docUrl.startsWith('http') || docUrl.startsWith('data:')) {
       const anchor = document.createElement('a');
       anchor.href = docUrl;
       anchor.download = docUrl.split('/').pop() || 'verification-document';
+      anchor.rel = 'noopener noreferrer';
       anchor.target = '_blank';
       anchor.click();
       return;
@@ -408,7 +437,9 @@ export default function VerificationDetailsPage() {
                   </div>
                   <div className="min-w-0">
                     <p className="text-[13px] font-medium text-slate-900 truncate">
-                      {docUrl.split('/').pop()}
+                      {docUrl.startsWith('user-verification-documents/')
+                        ? 'Verification document (' + docUrl.split('.').pop().toUpperCase() + ')'
+                        : docUrl.split('/').pop()}
                     </p>
                     <p className="text-[11.5px] text-slate-400">
                       Verification evidence
@@ -419,7 +450,8 @@ export default function VerificationDetailsPage() {
                 <div className="flex items-center gap-2 shrink-0">
                   <button
                     type="button"
-                    onClick={() => setPreviewDocOpen(true)}
+                    disabled={openingDocument}
+                    onClick={() => openDocument()}
                     aria-label="Preview document"
                     className="p-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"
                   >
@@ -427,7 +459,8 @@ export default function VerificationDetailsPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={handleDownloadDocument}
+                    disabled={openingDocument}
+                    onClick={() => openDocument(true)}
                     aria-label="Download document"
                     className="p-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"
                   >
@@ -542,7 +575,7 @@ export default function VerificationDetailsPage() {
       </div>
 
       {/* Document Preview Modal */}
-      {previewDocOpen && docUrl && (
+      {previewUrl && docUrl && (
         <div
           className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4"
           role="dialog"
@@ -555,7 +588,7 @@ export default function VerificationDetailsPage() {
               </h3>
               <button
                 type="button"
-                onClick={() => setPreviewDocOpen(false)}
+                onClick={() => setPreviewUrl('')}
                 aria-label="Close document preview"
                 className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
               >
@@ -563,10 +596,14 @@ export default function VerificationDetailsPage() {
               </button>
             </div>
 
-            {docUrl.startsWith('http') || docUrl.startsWith('data:image') ? (
+            {docUrl.startsWith('user-verification-documents/') && docUrl.endsWith('.pdf') ? (
+              <iframe title="Verification PDF" src={previewUrl} referrerPolicy="no-referrer"
+                className="w-full h-[65vh] rounded-xl border border-slate-200" />
+            ) : previewUrl.startsWith('http') || previewUrl.startsWith('data:image') ? (
               <div className="rounded-xl border border-slate-200 overflow-hidden bg-slate-50 max-h-96 flex items-center justify-center">
                 <img
-                  src={docUrl}
+                  src={previewUrl}
+                  referrerPolicy="no-referrer"
                   alt="Submitted verification document"
                   className="max-h-96 object-contain"
                 />
