@@ -9,6 +9,7 @@ import MarketplaceListingsPage from './pages/MarketplaceListingsPage';
 import ReportsPage from './pages/ReportsPage';
 import PlaceholderPage from './pages/PlaceholderPage';
 import ProvidersPage from './pages/ProvidersPage';
+import RentalListingsPage from './pages/RentalListingsPage';
 import UsersPage from './pages/UsersPage';
 import VerificationDetailsPage from './pages/VerificationDetailsPage';
 import VerificationsPage from './pages/VerificationsPage';
@@ -75,7 +76,7 @@ function App() {
             />
             <Route
               path="rental-listings"
-              element={<PlaceholderPage title="Rental Listings" />}
+              element={<RentalListingsPage />}
             />
             <Route
               path="categories"
