@@ -11,6 +11,7 @@ import ReportsPage from './pages/ReportsPage';
 import CategoriesPage from './pages/CategoriesPage';
 import PlaceholderPage from './pages/PlaceholderPage';
 import ProvidersPage from './pages/ProvidersPage';
+import SystemMonitorPage from './pages/SystemMonitorPage';
 import RentalListingsPage from './pages/RentalListingsPage';
 import UsersPage from './pages/UsersPage';
 import VerificationDetailsPage from './pages/VerificationDetailsPage';
@@ -94,7 +95,7 @@ function App() {
             />
             <Route
               path="system-monitor"
-              element={<PlaceholderPage title="System Monitor" />}
+              element={<SystemMonitorPage />}
             />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
