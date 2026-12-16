@@ -132,7 +132,7 @@ export default function ReviewsPage() {
                 <tr key={review.id} className="transition-colors hover:bg-slate-50/70">
                   <td className="px-4 py-3.5 tabular-nums text-slate-600">#{review.id}</td>
                   <td className="min-w-36 max-w-56 break-words px-4 py-3.5 font-medium">
-                    {itemName(review.transactionId)}
+                    {itemName(review.rentalListingId ?? review.transactionId)}
                     <p className="mt-1 text-xs font-normal text-slate-500">{review.provider.displayName}</p>
                   </td>
                   <td className="max-w-48 break-words px-4 py-3.5">
@@ -171,7 +171,7 @@ export default function ReviewsPage() {
           confirm={decisions[dialog.action][0]} warning={dialog.action !== 'publish'} busy={saving} error={saveError}
           onClose={() => { setDialog(null); if (saveError) change(filters); }} onSubmit={confirm}>
           <div className="space-y-2 break-words text-sm">
-            <p className="font-semibold">Review #{dialog.review.id} · {itemName(dialog.review.transactionId)}</p>
+            <p className="font-semibold">Review #{dialog.review.id} · {itemName(dialog.review.rentalListingId ?? dialog.review.transactionId)}</p>
             <p>{dialog.review.user.email}</p>
             <Rating value={dialog.review.rating} />
             <p className="whitespace-pre-wrap text-slate-600">{dialog.review.comment || 'No written comment'}</p>
