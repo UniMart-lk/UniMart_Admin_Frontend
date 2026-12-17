@@ -39,7 +39,7 @@ function Overview({ data, open }) {
     [Car, 'Active rental listings', c.rental.ACTIVE || 0, newCount('rentals'), 'rentals'],
     [CheckCircle2, 'Products sold', c.marketplace.SOLD || 0, count('sold') + ' sold in period', '/marketplace-listings?status=SOLD'],
     [CalendarDays, 'Rental bookings', c.bookings, (c.booking.PENDING || 0) + ' pending · ' + (c.booking.ACCEPTED || 0) + ' accepted', 'bookings'],
-    [Flag, 'Pending reports', c.reports, queues[1][1] + ' marketplace · ' + queues[2][1] + ' rental' + (queues[4] ? ' · ' + queues[4][1] + ' other' : ''), 'reports'],
+    [Flag, 'Pending reports', c.reports, queues[1][1] + ' marketplace · ' + queues[2][1] + ' rental' + queues.slice(4).map(([label, total]) => ' · ' + total + (label === 'Rental chat reports' ? ' chat' : ' other')).join(''), 'reports'],
     [Star, 'Average rating', c.mean == null ? '—' : c.mean.toFixed(2) + ' / 5', c.reviews + ' published reviews', '/reviews'],
   ];
   const values = [
@@ -175,7 +175,8 @@ export default function DashboardPage() {
   }, [range, preset]);
 
   function open(path) {
-    if (path.startsWith('/')) navigate(path);
+    if (path === 'rentalReports') navigate('/reports?type=rental');
+    else if (path.startsWith('/')) navigate(path);
     else setDetail(path);
   }
 
