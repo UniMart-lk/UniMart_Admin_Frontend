@@ -1,3 +1,4 @@
+import { useLocation } from 'react-router-dom';
 import {
   Ban,
   Camera,
@@ -85,7 +86,8 @@ function getAvailabilityDotClass(available, total) {
 }
 
 export default function RentalListingsPage() {
-  const [activeStatus, setActiveStatus] = useState('');
+  const { state } = useLocation();
+  const [activeStatus, setActiveStatus] = useState(state?.notification === 'ADMIN_RENTAL_REPORT' ? 'OPEN_REPORTS' : '');
   const [searchInput, setSearchInput] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [category, setCategory] = useState('');

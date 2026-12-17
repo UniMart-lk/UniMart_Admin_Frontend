@@ -114,7 +114,7 @@ export default function AdminLayout() {
           showSearch={!currentNav.hideHeaderSearch}
         />
 
-        <main key={location.pathname} className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6">
+        <main key={location.state?.notification ? location.key : location.pathname} className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6">
           <Outlet context={{ searchQuery, setSearchQuery }} />
         </main>
       </div>
