@@ -19,8 +19,16 @@ export default function AdminLayout() {
     const refresh = async () => {
       const current = ++request;
       try {
-        const response = await api.get('/admin/marketplace-reports', { params: { countOnly: true } });
-        if (request === current) setOpenReports(response.data.total);
+        const [marketplace, rentals] = await Promise.allSettled([
+          api.get('/admin/marketplace-reports', { params: { countOnly: true } }),
+          api.get('/admin/rental-reports', { params: { type: 'all', countOnly: true } }),
+        ]);
+        if (request === current && marketplace.status === 'fulfilled' && rentals.status === 'fulfilled') {
+          setOpenReports(marketplace.value.data.total + rentals.value.data.total);
+        } else if (request === current && marketplace.status === 'fulfilled' && rentals.status === 'rejected' && rentals.reason.response?.status === 404) {
+          // Older backend deployments still provide the marketplace count.
+          setOpenReports(marketplace.value.data.total);
+        }
       } catch {
         // Keep the last successful count until the next refresh.
       }
