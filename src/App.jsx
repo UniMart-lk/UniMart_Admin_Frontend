@@ -9,7 +9,6 @@ import MarketplaceListingsPage from './pages/MarketplaceListingsPage';
 import ReviewsPage from './pages/ReviewsPage';
 import ReportsPage from './pages/ReportsPage';
 import CategoriesPage from './pages/CategoriesPage';
-import PlaceholderPage from './pages/PlaceholderPage';
 import ProvidersPage from './pages/ProvidersPage';
 import SystemMonitorPage from './pages/SystemMonitorPage';
 import RentalListingsPage from './pages/RentalListingsPage';
