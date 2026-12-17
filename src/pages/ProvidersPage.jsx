@@ -687,7 +687,7 @@ export default function ProvidersPage() {
       <ConfirmActionModal
         open={confirmDeleteOpen}
         title="Delete selected providers?"
-        message={`This will permanently remove ${selectedUserIds.length} selected provider account(s) from UniMart. This action cannot be undone.`}
+        message={`This will permanently remove ${selectedUserIds.length} selected provider account(s) and their uploaded images, listings, bookings, conversations, reviews and reports. This also removes shared records for other users. This action cannot be undone.`}
         confirmLabel="Delete Providers"
         loading={bulkBusy}
         onConfirm={handleBulkDeleteConfirm}
