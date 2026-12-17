@@ -5,8 +5,14 @@ import { AuthProvider } from './context/AuthContext';
 import { useAuth } from './context/useAuth';
 import DashboardPage from './pages/DashboardPage';
 import LoginPage from './pages/LoginPage';
+import MarketplaceListingsPage from './pages/MarketplaceListingsPage';
+import ReviewsPage from './pages/ReviewsPage';
+import ReportsPage from './pages/ReportsPage';
+import CategoriesPage from './pages/CategoriesPage';
 import PlaceholderPage from './pages/PlaceholderPage';
 import ProvidersPage from './pages/ProvidersPage';
+import SystemMonitorPage from './pages/SystemMonitorPage';
+import RentalListingsPage from './pages/RentalListingsPage';
 import UsersPage from './pages/UsersPage';
 import VerificationDetailsPage from './pages/VerificationDetailsPage';
 import VerificationsPage from './pages/VerificationsPage';
@@ -62,34 +68,34 @@ function App() {
             <Route path="dashboard" element={<Navigate to="/" replace />} />
             <Route path="users" element={<UsersPage />} />
             <Route path="providers" element={<ProvidersPage />} />
+            <Route
+              path="marketplace-listings"
+              element={<MarketplaceListingsPage />}
+            />
             <Route path="verifications" element={<VerificationsPage />} />
             <Route
               path="verifications/:id"
               element={<VerificationDetailsPage />}
             />
             <Route
-              path="marketplace-listings"
-              element={<PlaceholderPage title="Marketplace Listings" />}
-            />
-            <Route
               path="rental-listings"
-              element={<PlaceholderPage title="Rental Listings" />}
+              element={<RentalListingsPage />}
             />
             <Route
               path="categories"
-              element={<PlaceholderPage title="Categories" />}
+              element={<CategoriesPage />}
             />
             <Route
               path="reports"
-              element={<PlaceholderPage title="Reports" />}
+              element={<ReportsPage />}
             />
             <Route
               path="reviews"
-              element={<PlaceholderPage title="Reviews" />}
+              element={<ReviewsPage />}
             />
             <Route
               path="system-monitor"
-              element={<PlaceholderPage title="System Monitor" />}
+              element={<SystemMonitorPage />}
             />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>

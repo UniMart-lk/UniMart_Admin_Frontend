@@ -611,7 +611,7 @@ export default function UsersPage() {
       <ConfirmActionModal
         open={confirmDeleteOpen}
         title="Delete selected users?"
-        message={`This will permanently remove ${selectedIds.length} selected user account(s) from UniMart. This action cannot be undone.`}
+        message={`This will permanently remove ${selectedIds.length} selected user account(s) and their uploaded images, listings, bookings, conversations, reviews and reports. This also removes shared records for other users. This action cannot be undone.`}
         confirmLabel="Delete Users"
         loading={bulkBusy}
         onConfirm={handleBulkDeleteConfirm}

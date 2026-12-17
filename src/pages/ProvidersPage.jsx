@@ -10,6 +10,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import Pagination from '../components/common/Pagination';
 import ProviderDetailsModal from '../components/providers/ProviderDetailsModal';
 import ConfirmActionModal from '../components/users/ConfirmActionModal';
@@ -265,6 +266,19 @@ export default function ProvidersPage() {
       setViewLoading(false);
     }
   };
+
+  const [params] = useSearchParams();
+  const linkedProvider = Number(params.get('id'));
+  useEffect(() => {
+    if (!Number.isSafeInteger(linkedProvider) || linkedProvider < 1) return;
+    let active = true;
+    fetchAdminProviderById(linkedProvider).then(provider => {
+      if (active) setViewProvider(provider);
+    }).catch(error => {
+      if (active) setErrorMessage(extractApiError(error, 'Could not open provider details.'));
+    });
+    return () => { active = false; };
+  }, [linkedProvider]);
 
   const handleBulkSuspend = async () => {
     if (selectedUserIds.length === 0) return;
@@ -673,7 +687,7 @@ export default function ProvidersPage() {
       <ConfirmActionModal
         open={confirmDeleteOpen}
         title="Delete selected providers?"
-        message={`This will permanently remove ${selectedUserIds.length} selected provider account(s) from UniMart. This action cannot be undone.`}
+        message={`This will permanently remove ${selectedUserIds.length} selected provider account(s) and their uploaded images, listings, bookings, conversations, reviews and reports. This also removes shared records for other users. This action cannot be undone.`}
         confirmLabel="Delete Providers"
         loading={bulkBusy}
         onConfirm={handleBulkDeleteConfirm}

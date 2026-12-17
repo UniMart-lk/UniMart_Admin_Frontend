@@ -12,6 +12,31 @@ import TopHeader from './TopHeader';
 export default function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [openReports, setOpenReports] = useState(0);
+
+  useEffect(() => {
+    let request = 0;
+    const refresh = async () => {
+      const current = ++request;
+      try {
+        const response = await api.get('/admin/marketplace-reports', { params: { countOnly: true } });
+        if (request === current) setOpenReports(response.data.total);
+      } catch {
+        // Keep the last successful count until the next refresh.
+      }
+    };
+    refresh();
+    const timer = window.setInterval(refresh, 30000);
+    window.addEventListener('focus', refresh);
+    window.addEventListener('unimart-reports-updated', refresh);
+    return () => {
+      request++;
+      window.clearInterval(timer);
+      window.removeEventListener('focus', refresh);
+      window.removeEventListener('unimart-reports-updated', refresh);
+    };
+  }, []);
+
   const [pendingVerifications, setPendingVerifications] = useState(0);
   const location = useLocation();
   const navigate = useNavigate();
@@ -19,9 +44,9 @@ export default function AdminLayout() {
 
   const refreshBadgeCounts = useCallback(() => {
     api
-      .get('/admin/analytics/metrics')
+      .get('/admin/analytics/dashboard/badges')
       .then((res) => {
-        const pending = res.data?.data?.metrics?.pendingProviders;
+        const pending = res.data?.data?.pendingProviders;
         if (typeof pending === 'number') {
           setPendingVerifications(pending);
         }
@@ -71,13 +96,13 @@ export default function AdminLayout() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex text-slate-900">
+    <div className="h-dvh overflow-hidden bg-[#F8FAFC] flex text-slate-900">
       <Sidebar
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
         onLogout={handleLogout}
         adminName={adminName}
-        badgeCounts={{ pendingVerifications }}
+        badgeCounts={{ pendingVerifications, openReports }}
       />
 
       <div className="flex-1 min-w-0 flex flex-col">
@@ -89,7 +114,7 @@ export default function AdminLayout() {
           showSearch={!currentNav.hideHeaderSearch}
         />
 
-        <main className="flex-1 p-4 sm:p-6">
+        <main key={location.pathname} className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6">
           <Outlet context={{ searchQuery, setSearchQuery }} />
         </main>
       </div>

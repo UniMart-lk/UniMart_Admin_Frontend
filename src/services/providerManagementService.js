@@ -35,6 +35,13 @@ export async function fetchAdminProviderById(providerId) {
   return response.data?.data?.provider;
 }
 
+export async function getVerificationDocumentUrl(providerId, download = false) {
+  const response = await api.get(`/admin/providers/${providerId}/verification-document`, {
+    params: { download: download ? 1 : 0 },
+  });
+  return response.data.data.url;
+}
+
 /**
  * Approve or reject a provider's verification status.
  */
