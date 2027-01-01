@@ -1,3 +1,4 @@
+import { useLocation } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { Star } from 'lucide-react';
 import { FilterPill, ManagementDialog, ManagementTable } from '../components/common/ManagementUI';
@@ -30,7 +31,9 @@ function Rating({ value }) {
 }
 
 export default function ReviewsPage() {
-  const [filters, setFilters] = useState(initial);
+  const { state } = useLocation();
+  const [filters, setFilters] = useState(() => state?.notification === 'ADMIN_RENTAL_REVIEW'
+    ? { ...initial, type: 'RENTAL' } : initial);
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
   const [feedback, setFeedback] = useState('');

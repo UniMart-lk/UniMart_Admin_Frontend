@@ -1,4 +1,5 @@
-import { Bell, Menu, Search, SlidersHorizontal } from 'lucide-react';
+import AdminNotifications from './AdminNotifications';
+import { Menu, Search, SlidersHorizontal } from 'lucide-react';
 import DashboardClock from '../dashboard/DashboardClock';
 import { AdminAvatar } from './Sidebar';
 
@@ -10,7 +11,6 @@ export default function TopHeader({
   searchQuery,
   onSearchChange,
   onOpenSidebar,
-  notificationCount = 5,
   showSearch = true,
 }) {
   return (
@@ -56,19 +56,7 @@ export default function TopHeader({
 
         <DashboardClock />
 
-        {/* Notifications Bell */}
-        <button
-          type="button"
-          aria-label={`${notificationCount} unread notifications`}
-          className="relative p-2 rounded-full text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
-        >
-          <Bell className="w-[18px] h-[18px] fill-slate-900 text-slate-900" />
-          {notificationCount > 0 && (
-            <span className="absolute top-0.5 right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-[#EF4444] text-white text-[10px] font-bold flex items-center justify-center leading-none ring-2 ring-white">
-              {notificationCount}
-            </span>
-          )}
-        </button>
+        <AdminNotifications />
 
         {/* Admin Profile Avatar */}
         <AdminAvatar sizeClass="w-8 h-8" />
