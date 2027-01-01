@@ -1,3 +1,4 @@
+import SupportPage from './pages/SupportPage';
 import { Loader2 } from 'lucide-react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import AdminLayout from './components/layout/AdminLayout';
@@ -9,7 +10,6 @@ import MarketplaceListingsPage from './pages/MarketplaceListingsPage';
 import ReviewsPage from './pages/ReviewsPage';
 import ReportsPage from './pages/ReportsPage';
 import CategoriesPage from './pages/CategoriesPage';
-import PlaceholderPage from './pages/PlaceholderPage';
 import ProvidersPage from './pages/ProvidersPage';
 import SystemMonitorPage from './pages/SystemMonitorPage';
 import RentalListingsPage from './pages/RentalListingsPage';
@@ -66,6 +66,7 @@ function App() {
           >
             <Route index element={<DashboardPage />} />
             <Route path="dashboard" element={<Navigate to="/" replace />} />
+            <Route path="support" element={<SupportPage />} />
             <Route path="users" element={<UsersPage />} />
             <Route path="providers" element={<ProvidersPage />} />
             <Route
