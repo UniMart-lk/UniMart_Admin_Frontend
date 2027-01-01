@@ -12,6 +12,21 @@ import TopHeader from './TopHeader';
 export default function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [supportUnread,setSupportUnread] = useState(0);
+  useEffect(() => {
+    let version=0;
+    const refresh=async()=>{
+      const request=++version;
+      try {
+        const {data}=await api.get('/support?countOnly=true');
+        if(request===version)setSupportUnread(data.unread);
+      } catch { /* Keep the previous badge until the next refresh. */ }
+    };
+    refresh();
+    const timer=setInterval(refresh,15000);
+    window.addEventListener('support-read',refresh);
+    return ()=>{version++;clearInterval(timer);window.removeEventListener('support-read',refresh);};
+  },[]);
   const [openReports, setOpenReports] = useState(0);
 
   useEffect(() => {
@@ -102,7 +117,7 @@ export default function AdminLayout() {
         onClose={() => setSidebarOpen(false)}
         onLogout={handleLogout}
         adminName={adminName}
-        badgeCounts={{ pendingVerifications, openReports }}
+        badgeCounts={{ pendingVerifications, openReports, supportUnread }}
       />
 
       <div className="flex-1 min-w-0 flex flex-col">

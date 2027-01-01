@@ -89,7 +89,7 @@ export default function AdminNotifications() {
         }
         setOpen(false);
         setItems(null);
-        navigate(destinations[item.referenceType] || '/', { state: { notification: item.referenceType } });
+        navigate(item.referenceType === 'ADMIN_SUPPORT' ? '/support?ticket=' + item.referenceId : destinations[item.referenceType] || '/', { state: { notification: item.referenceType } });
       }
     } catch {
       setError('Could not mark notifications as read.');
