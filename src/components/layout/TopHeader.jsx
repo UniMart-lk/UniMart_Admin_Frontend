@@ -1,5 +1,5 @@
 import AdminNotifications from './AdminNotifications';
-import { Menu, Search, SlidersHorizontal } from 'lucide-react';
+import { Menu, Search, SlidersHorizontal, UserPlus } from 'lucide-react';
 import DashboardClock from '../dashboard/DashboardClock';
 import { AdminAvatar } from './Sidebar';
 
@@ -11,6 +11,8 @@ export default function TopHeader({
   searchQuery,
   onSearchChange,
   onOpenSidebar,
+  onOpenAdminProfile,
+  onOpenAddAdmin,
   showSearch = true,
 }) {
   return (
@@ -56,10 +58,28 @@ export default function TopHeader({
 
         <DashboardClock />
 
+        <button
+          type="button"
+          onClick={onOpenAddAdmin}
+          title="Add Admin"
+          className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 text-xs font-semibold transition cursor-pointer"
+        >
+          <UserPlus className="w-3.5 h-3.5" />
+          <span>Add Admin</span>
+        </button>
+
         <AdminNotifications />
 
         {/* Admin Profile Avatar */}
-        <AdminAvatar sizeClass="w-8 h-8" />
+        <button
+          type="button"
+          onClick={onOpenAdminProfile}
+          title="Admin Profile & Settings"
+          aria-label="Admin Profile & Settings"
+          className="rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500/40 cursor-pointer"
+        >
+          <AdminAvatar sizeClass="w-8 h-8" />
+        </button>
       </div>
     </header>
   );

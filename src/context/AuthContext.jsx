@@ -107,6 +107,15 @@ export function AuthProvider({ children }) {
     return data.user;
   }, []);
 
+  const updateAdmin = useCallback((updatedUser) => {
+    if (!updatedUser) return;
+    setAdmin(updatedUser);
+    const targetStorage = localStorage.getItem(TOKEN_KEY)
+      ? localStorage
+      : sessionStorage;
+    targetStorage.setItem(USER_KEY, JSON.stringify(updatedUser));
+  }, []);
+
   const value = {
     admin,
     token,
@@ -114,6 +123,7 @@ export function AuthProvider({ children }) {
     isAuthenticated: Boolean(token && admin?.role === 'ADMIN'),
     login,
     logout,
+    updateAdmin,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
