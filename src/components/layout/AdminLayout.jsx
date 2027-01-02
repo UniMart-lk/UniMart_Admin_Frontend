@@ -5,12 +5,14 @@ import { useAuth } from '../../context/useAuth';
 import api from '../../services/api';
 import Sidebar from './Sidebar';
 import TopHeader from './TopHeader';
+import AdminAccountModal from './AdminAccountModal';
 
 /**
  * Responsive shell wrapping all UniMart Admin views.
  */
 export default function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [adminModalTab, setAdminModalTab] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [supportUnread,setSupportUnread] = useState(0);
   useEffect(() => {
@@ -116,6 +118,7 @@ export default function AdminLayout() {
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
         onLogout={handleLogout}
+        onOpenAdminProfile={() => setAdminModalTab('profile')}
         adminName={adminName}
         badgeCounts={{ pendingVerifications, openReports, supportUnread }}
       />
@@ -126,6 +129,8 @@ export default function AdminLayout() {
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           onOpenSidebar={() => setSidebarOpen(true)}
+          onOpenAdminProfile={() => setAdminModalTab('profile')}
+          onOpenAddAdmin={() => setAdminModalTab('admins')}
           showSearch={!currentNav.hideHeaderSearch}
         />
 
@@ -133,6 +138,13 @@ export default function AdminLayout() {
           <Outlet context={{ searchQuery, setSearchQuery }} />
         </main>
       </div>
+
+      {adminModalTab && (
+        <AdminAccountModal
+          initialTab={adminModalTab}
+          onClose={() => setAdminModalTab(null)}
+        />
+      )}
     </div>
   );
 }
