@@ -37,6 +37,7 @@ export default function Sidebar({
   isOpen,
   onClose,
   onLogout,
+  onOpenAdminProfile,
   adminName = 'Super Admin',
   badgeCounts = {},
 }) {
@@ -124,12 +125,17 @@ export default function Sidebar({
 
         {/* Bottom Super Admin Profile */}
         <div className="mt-auto shrink-0 border-t border-slate-100 px-4 py-3.5 flex items-center justify-between">
-          <div className="flex items-center gap-2.5 min-w-0">
+          <button
+            type="button"
+            onClick={onOpenAdminProfile}
+            title="Admin Profile & Team"
+            className="flex items-center gap-2.5 min-w-0 text-left hover:opacity-80 transition cursor-pointer"
+          >
             <AdminAvatar sizeClass="w-8 h-8" />
             <span className="text-[13.5px] font-medium text-slate-800 truncate">
               {adminName}
             </span>
-          </div>
+          </button>
 
           <button
             type="button"
